@@ -32,4 +32,28 @@ class Permission
 
         return $permissions[$user['papel']] ?? [];
     }
+
+    public static function requirePermission(string $permission): void
+    {
+        Auth::requireLogin();
+
+        if (!self::can($permission)) {
+            Flash::error('Acesso negado.');
+            Response::redirect('/dashboard');
+        }
+    }
+
+    public static function requireAny(array $permissions): void
+    {
+        Auth::requireLogin();
+
+        foreach ($permissions as $permission) {
+            if (self::can($permission)) {
+                return;
+            }
+        }
+
+        Flash::error('Acesso negado.');
+        Response::redirect('/dashboard');
+    }
 }

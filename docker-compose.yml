@@ -37,6 +37,9 @@ services:
       - ./database/migrations/001_create_usuarios.sql:/docker-entrypoint-initdb.d/001_create_usuarios.sql:ro
       - ./database/migrations/002_create_vendedores.sql:/docker-entrypoint-initdb.d/002_create_vendedores.sql:ro
       - ./database/migrations/003_create_arquitetos.sql:/docker-entrypoint-initdb.d/003_create_arquitetos.sql:ro
+      - ./database/migrations/004_create_escritorios.sql:/docker-entrypoint-initdb.d/004_create_escritorios.sql:ro
+      - ./database/migrations/005_create_clientes.sql:/docker-entrypoint-initdb.d/005_create_clientes.sql:ro
+      - ./database/migrations/006_update_arquitetos_add_escritorio_id.sql:/docker-entrypoint-initdb.d/006_update_arquitetos_add_escritorio_id.sql:ro
       - ./database/seeds/admin_user.sql:/docker-entrypoint-initdb.d/010_admin_user.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]

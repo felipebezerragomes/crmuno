@@ -8,6 +8,11 @@ use App\Core\Auth;
 use App\Core\Database;
 use App\Core\Permission;
 use App\Core\Response;
+use App\Core\Scope;
+use App\Models\Arquiteto;
+use App\Models\Cliente;
+use App\Models\Escritorio;
+use App\Models\Vendedor;
 
 class DashboardController
 {
@@ -15,10 +20,18 @@ class DashboardController
     {
         Auth::requireLogin();
 
+        $vendedorId = Scope::isVendedor() ? Scope::vendedorId() : null;
+
         Response::view('pages/dashboard', [
             'title' => 'Dashboard',
             'user' => Auth::user(),
             'permissions' => Permission::forCurrentUser(),
+            'counts' => [
+                'vendedores' => Scope::isAdmin() ? Vendedor::countActive() : null,
+                'escritorios' => Escritorio::countActive($vendedorId),
+                'arquitetos' => Arquiteto::countActive($vendedorId),
+                'clientes' => Cliente::countActive($vendedorId),
+            ],
             'diagnostics' => [
                 'php_version' => PHP_VERSION,
                 'pdo_mysql' => extension_loaded('pdo_mysql'),

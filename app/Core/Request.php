@@ -6,6 +6,10 @@ namespace App\Core;
 
 class Request
 {
+    public function __construct(private array $routeParams = [])
+    {
+    }
+
     public function method(): string
     {
         return strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
@@ -19,6 +23,16 @@ class Request
     public function input(string $key, mixed $default = null): mixed
     {
         return $_POST[$key] ?? $default;
+    }
+
+    public function query(string $key, mixed $default = null): mixed
+    {
+        return $_GET[$key] ?? $default;
+    }
+
+    public function route(string $key, mixed $default = null): mixed
+    {
+        return $this->routeParams[$key] ?? $default;
     }
 
     public function all(): array

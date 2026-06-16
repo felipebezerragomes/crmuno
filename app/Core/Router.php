@@ -20,23 +20,39 @@ class Router
 
     private function add(string $method, string $path, callable|array $handler): void
     {
-        $this->routes[$method][$this->normalizePath($path)] = $handler;
+        $path = $this->normalizePath($path);
+
+        $this->routes[$method][] = [
+            'path' => $path,
+            'pattern' => $this->compilePattern($path),
+            'handler' => $handler,
+        ];
     }
 
     public function dispatch(string $method, string $uri): void
     {
         $path = $this->normalizePath(parse_url($uri, PHP_URL_PATH) ?: '/');
         $method = strtoupper($method);
-        $handler = $this->routes[$method][$path] ?? null;
 
-        if ($handler === null) {
-            http_response_code(404);
-            Response::plain('Página não encontrada.');
+        foreach ($this->routes[$method] ?? [] as $route) {
+            if (!preg_match($route['pattern'], $path, $matches)) {
+                continue;
+            }
+
+            $params = [];
+            foreach ($matches as $key => $value) {
+                if (is_string($key)) {
+                    $params[$key] = $value;
+                }
+            }
+
+            $this->execute($route['handler'], $params);
 
             return;
         }
 
-        $this->execute($handler);
+        http_response_code(404);
+        Response::plain('Pagina nao encontrada.');
     }
 
     private function normalizePath(string $path): string
@@ -46,7 +62,19 @@ class Router
         return $path === '/' ? '/' : rtrim($path, '/');
     }
 
-    private function execute(callable|array $handler): void
+    private function compilePattern(string $path): string
+    {
+        $quoted = preg_quote($path, '#');
+        $pattern = preg_replace_callback(
+            '#\\\\\{([a-zA-Z_][a-zA-Z0-9_]*)\\\\\}#',
+            static fn (array $matches): string => '(?P<' . $matches[1] . '>[^/]+)',
+            $quoted
+        );
+
+        return '#^' . $pattern . '$#';
+    }
+
+    private function execute(callable|array $handler, array $routeParams = []): void
     {
         if (is_array($handler)) {
             [$class, $action] = $handler;
@@ -59,7 +87,7 @@ class Router
         }
 
         if ($reflection->getNumberOfParameters() > 0) {
-            $callable(new Request());
+            $callable(new Request($routeParams));
 
             return;
         }

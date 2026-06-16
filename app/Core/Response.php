@@ -34,6 +34,8 @@ class Response
         $app = require BASE_PATH . '/config/app.php';
         $currentUser = Auth::user();
         $bodyClass = $data['bodyClass'] ?? '';
+        $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+        $flashMessages = Flash::pullAll();
         $showSidebar = $data['showSidebar'] ?? true;
         $title = $data['title'] ?? $app['name'];
 
