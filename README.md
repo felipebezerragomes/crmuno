@@ -1,8 +1,8 @@
 # CRM Munó
 
-Base inicial do CRM Munó em PHP 8.2, Apache e MySQL via Docker. Esta etapa cria a fundação do CRM real: estrutura pública segura, front controller, conexão PDO, login, sessão e permissões por papel.
+CRM Munó em PHP 8.2, Apache e MySQL via Docker. A base usa `public_html/` como única pasta pública, front controller próprio, PDO, sessões PHP, CSRF e permissões por papel, sem Laravel, Node obrigatório ou Composer obrigatório nesta etapa.
 
-## Stack local
+## Stack Local
 
 - PHP 8.2 com Apache
 - MySQL 8.0
@@ -13,19 +13,7 @@ Base inicial do CRM Munó em PHP 8.2, Apache e MySQL via Docker. Esta etapa cria
 - Sem Node obrigatório
 - Sem Composer obrigatório
 
-## Estrutura pública
-
-Somente `public_html/` é pública. As pastas `app/`, `config/`, `database/` e `storage/` ficam fora do DocumentRoot e não devem ser expostas pelo navegador.
-
-O Apache local aponta para:
-
-```txt
-/var/www/html/public_html
-```
-
-## Subir localmente
-
-Na raiz do projeto:
+## Subir Localmente
 
 ```bash
 docker compose up -d --build
@@ -37,9 +25,21 @@ Acesse:
 - http://localhost:8080/login
 - http://localhost:8080/dashboard
 
-## Login inicial
+Para parar:
 
-O banco é inicializado automaticamente no primeiro `docker compose up` com o usuário admin:
+```bash
+docker compose down
+```
+
+Para logs:
+
+```bash
+docker compose logs -f app
+```
+
+## Login Inicial
+
+O banco é inicializado no primeiro `docker compose up` com:
 
 ```txt
 E-mail: admin@crmuno.local
@@ -55,21 +55,7 @@ docker compose down -v
 docker compose up -d --build
 ```
 
-## Parar ambiente
-
-```bash
-docker compose down
-```
-
-## Ver logs
-
-```bash
-docker compose logs -f app
-```
-
-## Banco local
-
-Configuração padrão do Docker:
+## Banco Local
 
 ```txt
 Host: db
@@ -80,45 +66,140 @@ Root password: root
 Charset: utf8mb4
 ```
 
-As migrations iniciais estão em `database/migrations/`:
+Migrations iniciais:
 
-- `001_create_usuarios.sql`
-- `002_create_vendedores.sql`
-- `003_create_arquitetos.sql`
+- `database/migrations/001_create_usuarios.sql`
+- `database/migrations/002_create_vendedores.sql`
+- `database/migrations/003_create_arquitetos.sql`
 
-O seed inicial está em `database/seeds/admin_user.sql`.
+Seed inicial:
 
-## Rotas iniciais
+- `database/seeds/admin_user.sql`
+
+## Segunda Etapa
+
+Esta etapa adiciona a área administrativa mínima para o Admin gerenciar os cadastros-base:
+
+- CRUD de usuários;
+- CRUD de vendedores;
+- CRUD de especificadores/arquitetos;
+- vínculo entre usuário e vendedor;
+- vínculo entre usuário e especificador;
+- permissões no backend por papel;
+- perfil básico para todos os usuários;
+- sidebar conforme permissões.
+
+Ainda não foram implementados funil, negociações, clientes, orçamentos, eventos, Círculo Munó, importações ou integrações externas.
+
+## Rotas
+
+Autenticação:
 
 - `GET /`
 - `GET /login`
 - `POST /login`
 - `POST /logout`
 - `GET /dashboard`
+- `GET /perfil`
 
-`/` redireciona para `/dashboard` quando há sessão ativa e para `/login` quando não há usuário logado.
+Usuários:
 
-## Papéis e permissões
+- `GET /usuarios`
+- `GET /usuarios/novo`
+- `POST /usuarios`
+- `GET /usuarios/{id}/editar`
+- `POST /usuarios/{id}`
+- `POST /usuarios/{id}/desativar`
+- `POST /usuarios/{id}/ativar`
+- `GET /usuarios/{id}/senha`
+- `POST /usuarios/{id}/senha`
 
-Papéis iniciais:
+Vendedores:
 
-- `admin`
-- `vendedor`
-- `especificador`
+- `GET /vendedores`
+- `GET /vendedores/novo`
+- `POST /vendedores`
+- `GET /vendedores/{id}/editar`
+- `POST /vendedores/{id}`
+- `POST /vendedores/{id}/desativar`
+- `POST /vendedores/{id}/ativar`
 
-As permissões ficam em `config/permissions.php` e são validadas por `app/Core/Permission.php`.
+Especificadores:
 
-## Diagnóstico local
+- `GET /arquitetos`
+- `GET /arquitetos/novo`
+- `POST /arquitetos`
+- `GET /arquitetos/{id}/editar`
+- `POST /arquitetos/{id}`
+- `POST /arquitetos/{id}/desativar`
+- `POST /arquitetos/{id}/ativar`
 
-Após login, a dashboard mostra um diagnóstico simples:
+## Papéis e Permissões
 
-- versão do PHP;
-- extensão PDO MySQL;
-- conexão com banco;
-- sessão PHP.
+`admin`:
 
-Esse diagnóstico é apenas para a fase inicial e deve ser removido ou restringido antes da produção se expuser informação além do necessário.
+- gerencia usuários;
+- gerencia vendedores;
+- gerencia especificadores;
+- altera senhas;
+- acessa dashboard completa;
+- acessa perfil.
 
-## O que ainda não foi implementado
+`vendedor`:
 
-Ainda não há funil, orçamentos, eventos, Círculo Munó, importações ou integrações externas. Esses módulos entram depois da base de usuários, permissões e cadastros iniciais.
+- acessa dashboard própria;
+- acessa perfil;
+- não acessa `/usuarios`, `/vendedores` ou `/arquitetos`.
+
+`especificador`:
+
+- acessa dashboard limitada;
+- acessa perfil;
+- não acessa área administrativa.
+
+As permissões ficam em `config/permissions.php` e são validadas por `app/Core/Permission.php`. Botões escondidos no frontend não substituem validação no backend.
+
+## Como Criar os Cadastros
+
+1. Entre como admin.
+2. Acesse `Vendedores` e crie um vendedor.
+3. Acesse `Especificadores` e crie um especificador vinculado ao vendedor.
+4. Acesse `Usuários` e crie um usuário com papel `vendedor`, vinculando ao vendedor.
+5. Acesse `Usuários` e crie um usuário com papel `especificador`, vinculando ao especificador.
+
+Usuários `admin` não devem ter `vendedor_id` ou `arquiteto_id`. Usuários `vendedor` exigem `vendedor_id`. Usuários `especificador` exigem `arquiteto_id` e herdam o `vendedor_id` do especificador quando possível.
+
+## Checklist Manual
+
+1. Subir Docker:
+
+```bash
+docker compose up -d --build
+```
+
+2. Login como admin:
+
+```txt
+admin@crmuno.local
+password
+```
+
+3. Criar vendedor.
+4. Criar especificador vinculado ao vendedor.
+5. Criar usuário com papel vendedor vinculado ao vendedor.
+6. Criar usuário com papel especificador vinculado ao especificador.
+7. Fazer logout.
+8. Login como vendedor.
+9. Confirmar que vendedor não acessa `/usuarios`, `/vendedores` e `/arquitetos`.
+10. Fazer logout.
+11. Login como especificador.
+12. Confirmar que especificador não acessa `/usuarios`, `/vendedores` e `/arquitetos`.
+13. Confirmar que `/perfil` funciona para todos.
+
+## Segurança
+
+- Todos os formulários POST usam CSRF.
+- Senhas usam `password_hash` e login usa `password_verify`.
+- Consultas usam PDO com prepared statements.
+- O último admin ativo não pode ser desativado ou convertido em outro papel.
+- `public_html/` é a única pasta pública.

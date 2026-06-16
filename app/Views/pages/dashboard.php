@@ -1,6 +1,7 @@
 <?php
 
 $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'), ENT_QUOTES, 'UTF-8');
+$role = $user['papel'] ?? '';
 ?>
 <section class="page-header">
     <h1>Dashboard inicial</h1>
@@ -19,7 +20,7 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
             </div>
             <div class="info-item">
                 <div class="info-item__label">Papel</div>
-                <div class="info-item__value"><?= $safe($user['papel'] ?? null) ?></div>
+                <div class="info-item__value"><?= $safe($role) ?></div>
             </div>
             <div class="info-item">
                 <div class="info-item__label">Vendedor ID</div>
@@ -33,61 +34,63 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
     </div>
 </section>
 
-<section class="panel">
-    <div class="panel__header">
-        <h2 class="panel__title">Status da fundação</h2>
-    </div>
-    <div class="panel__body">
-        <div class="notice">
-            O CRM está na fase inicial: ambiente, banco, login, sessão e permissões estão preparados para os próximos módulos.
+<?php if ($role === 'admin'): ?>
+    <section class="panel">
+        <div class="panel__header">
+            <h2 class="panel__title">Administração</h2>
         </div>
-    </div>
-</section>
+        <div class="panel__body">
+            <div class="actions">
+                <a class="button" href="/usuarios">Usuários</a>
+                <a class="button button--muted" href="/vendedores">Vendedores</a>
+                <a class="button button--muted" href="/arquitetos">Especificadores</a>
+            </div>
+        </div>
+    </section>
+<?php elseif ($role === 'vendedor'): ?>
+    <section class="panel">
+        <div class="panel__body">
+            <div class="notice">Área do vendedor em construção.</div>
+        </div>
+    </section>
+<?php elseif ($role === 'especificador'): ?>
+    <section class="panel">
+        <div class="panel__body">
+            <div class="notice">Área do especificador em construção.</div>
+        </div>
+    </section>
+<?php endif; ?>
 
-<section class="panel">
-    <div class="panel__header">
-        <h2 class="panel__title">Diagnóstico local</h2>
-    </div>
-    <div class="panel__body">
-        <ul class="status-list">
-            <li>
-                <span>PHP <?= $safe($diagnostics['php_version'] ?? null) ?></span>
-                <span class="badge badge--success">Ativo</span>
-            </li>
-            <li>
-                <span>Extensão PDO MySQL</span>
-                <span class="badge <?= !empty($diagnostics['pdo_mysql']) ? 'badge--success' : 'badge--danger' ?>">
-                    <?= !empty($diagnostics['pdo_mysql']) ? 'Ativa' : 'Inativa' ?>
-                </span>
-            </li>
-            <li>
-                <span>Conexão com banco</span>
-                <span class="badge <?= !empty($diagnostics['database']) ? 'badge--success' : 'badge--danger' ?>">
-                    <?= !empty($diagnostics['database']) ? 'Conectado' : 'Falhou' ?>
-                </span>
-            </li>
-            <li>
-                <span>Sessão PHP</span>
-                <span class="badge <?= !empty($diagnostics['session']) ? 'badge--success' : 'badge--danger' ?>">
-                    <?= !empty($diagnostics['session']) ? 'Ativa' : 'Inativa' ?>
-                </span>
-            </li>
-        </ul>
-    </div>
-</section>
-
-<section class="panel">
-    <div class="panel__header">
-        <h2 class="panel__title">Permissões carregadas</h2>
-    </div>
-    <div class="panel__body">
-        <ul class="status-list">
-            <?php foreach ($permissions as $permission): ?>
+<?php if ($role === 'admin'): ?>
+    <section class="panel">
+        <div class="panel__header">
+            <h2 class="panel__title">Diagnóstico local</h2>
+        </div>
+        <div class="panel__body">
+            <ul class="status-list">
                 <li>
-                    <span><?= $safe($permission) ?></span>
-                    <span class="badge badge--success">Permitido</span>
+                    <span>PHP <?= $safe($diagnostics['php_version'] ?? null) ?></span>
+                    <span class="badge badge--success">Ativo</span>
                 </li>
-            <?php endforeach; ?>
-        </ul>
-    </div>
-</section>
+                <li>
+                    <span>Extensão PDO MySQL</span>
+                    <span class="badge <?= !empty($diagnostics['pdo_mysql']) ? 'badge--success' : 'badge--danger' ?>">
+                        <?= !empty($diagnostics['pdo_mysql']) ? 'Ativa' : 'Inativa' ?>
+                    </span>
+                </li>
+                <li>
+                    <span>Conexão com banco</span>
+                    <span class="badge <?= !empty($diagnostics['database']) ? 'badge--success' : 'badge--danger' ?>">
+                        <?= !empty($diagnostics['database']) ? 'Conectado' : 'Falhou' ?>
+                    </span>
+                </li>
+                <li>
+                    <span>Sessão PHP</span>
+                    <span class="badge <?= !empty($diagnostics['session']) ? 'badge--success' : 'badge--danger' ?>">
+                        <?= !empty($diagnostics['session']) ? 'Ativa' : 'Inativa' ?>
+                    </span>
+                </li>
+            </ul>
+        </div>
+    </section>
+<?php endif; ?>

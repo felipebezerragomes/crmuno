@@ -33,6 +33,7 @@ class Response
 
         $app = require BASE_PATH . '/config/app.php';
         $currentUser = Auth::user();
+        $flashMessages = Flash::pullAll();
         $bodyClass = $data['bodyClass'] ?? '';
         $showSidebar = $data['showSidebar'] ?? true;
         $title = $data['title'] ?? $app['name'];

@@ -3,7 +3,11 @@
 declare(strict_types=1);
 
 use App\Controllers\AuthController;
+use App\Controllers\ArquitetoController;
 use App\Controllers\DashboardController;
+use App\Controllers\PerfilController;
+use App\Controllers\UsuarioController;
+use App\Controllers\VendedorController;
 use App\Core\Auth;
 use App\Core\Response;
 use App\Core\Router;
@@ -60,5 +64,33 @@ $router->get('/login', [AuthController::class, 'showLogin']);
 $router->post('/login', [AuthController::class, 'login']);
 $router->post('/logout', [AuthController::class, 'logout']);
 $router->get('/dashboard', [DashboardController::class, 'index']);
+
+$router->get('/usuarios', [UsuarioController::class, 'index']);
+$router->get('/usuarios/novo', [UsuarioController::class, 'create']);
+$router->post('/usuarios', [UsuarioController::class, 'store']);
+$router->get('/usuarios/{id}/editar', [UsuarioController::class, 'edit']);
+$router->post('/usuarios/{id}', [UsuarioController::class, 'update']);
+$router->post('/usuarios/{id}/desativar', [UsuarioController::class, 'deactivate']);
+$router->post('/usuarios/{id}/ativar', [UsuarioController::class, 'activate']);
+$router->get('/usuarios/{id}/senha', [UsuarioController::class, 'password']);
+$router->post('/usuarios/{id}/senha', [UsuarioController::class, 'updatePassword']);
+
+$router->get('/vendedores', [VendedorController::class, 'index']);
+$router->get('/vendedores/novo', [VendedorController::class, 'create']);
+$router->post('/vendedores', [VendedorController::class, 'store']);
+$router->get('/vendedores/{id}/editar', [VendedorController::class, 'edit']);
+$router->post('/vendedores/{id}', [VendedorController::class, 'update']);
+$router->post('/vendedores/{id}/desativar', [VendedorController::class, 'deactivate']);
+$router->post('/vendedores/{id}/ativar', [VendedorController::class, 'activate']);
+
+$router->get('/arquitetos', [ArquitetoController::class, 'index']);
+$router->get('/arquitetos/novo', [ArquitetoController::class, 'create']);
+$router->post('/arquitetos', [ArquitetoController::class, 'store']);
+$router->get('/arquitetos/{id}/editar', [ArquitetoController::class, 'edit']);
+$router->post('/arquitetos/{id}', [ArquitetoController::class, 'update']);
+$router->post('/arquitetos/{id}/desativar', [ArquitetoController::class, 'deactivate']);
+$router->post('/arquitetos/{id}/ativar', [ArquitetoController::class, 'activate']);
+
+$router->get('/perfil', [PerfilController::class, 'index']);
 
 $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $_SERVER['REQUEST_URI'] ?? '/');
