@@ -1,0 +1,41 @@
+# Ambiente
+.env
+.env.*
+!.env.example
+
+# Sistema / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+storage/logs/*
+!storage/logs/.gitkeep
+
+# Backups
+storage/backups/*
+!storage/backups/.gitkeep
+
+# Uploads futuros
+public_html/uploads/*
+!public_html/uploads/.gitkeep
+
+# Dumps e backups locais
+*.bak
+*.backup
+*.tmp
+*.log
+*.zip
+*.tar
+*.tar.gz
+*.gz
+
+# Volumes locais / dados gerados
+docker/mysql/data/
+db_data/
+mysql_data/
+
+# Dependências futuras
+vendor/
+node_modules/

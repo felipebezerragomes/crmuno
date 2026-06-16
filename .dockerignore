@@ -1,0 +1,8 @@
+.git
+.env
+storage/logs/*
+storage/backups/*
+!storage/logs/.gitkeep
+!storage/backups/.gitkeep
+*.tmp
+*.bak

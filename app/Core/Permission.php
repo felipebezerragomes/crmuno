@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Core;
+
+class Permission
+{
+    public static function can(string $permission, ?array $user = null): bool
+    {
+        $user = $user ?? Auth::user();
+
+        if (!$user || empty($user['papel'])) {
+            return false;
+        }
+
+        $permissions = require BASE_PATH . '/config/permissions.php';
+        $rolePermissions = $permissions[$user['papel']] ?? [];
+
+        return in_array($permission, $rolePermissions, true);
+    }
+
+    public static function forCurrentUser(): array
+    {
+        $user = Auth::user();
+
+        if (!$user) {
+            return [];
+        }
+
+        $permissions = require BASE_PATH . '/config/permissions.php';
+
+        return $permissions[$user['papel']] ?? [];
+    }
+}

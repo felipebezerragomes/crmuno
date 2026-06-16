@@ -1,0 +1,48 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: crmuno_app
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8080
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: crmuno
+      DB_USERNAME: crmuno
+      DB_PASSWORD: crmuno
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    container_name: crmuno_db
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_DATABASE: crmuno
+      MYSQL_USER: crmuno
+      MYSQL_PASSWORD: crmuno
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/migrations/001_create_usuarios.sql:/docker-entrypoint-initdb.d/001_create_usuarios.sql:ro
+      - ./database/migrations/002_create_vendedores.sql:/docker-entrypoint-initdb.d/002_create_vendedores.sql:ro
+      - ./database/migrations/003_create_arquitetos.sql:/docker-entrypoint-initdb.d/003_create_arquitetos.sql:ro
+      - ./database/seeds/admin_user.sql:/docker-entrypoint-initdb.d/010_admin_user.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db_data:

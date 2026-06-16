@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS usuarios (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(160) NOT NULL,
+    email VARCHAR(180) NOT NULL,
+    senha_hash VARCHAR(255) NOT NULL,
+    papel ENUM('admin', 'vendedor', 'especificador') NOT NULL,
+    vendedor_id BIGINT UNSIGNED NULL,
+    arquiteto_id BIGINT UNSIGNED NULL,
+    ativo TINYINT(1) NOT NULL DEFAULT 1,
+    primeiro_acesso TINYINT(1) NOT NULL DEFAULT 1,
+    ultimo_login_em DATETIME NULL,
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    deletado_em DATETIME NULL,
+    UNIQUE KEY usuarios_email_unique (email),
+    KEY usuarios_papel_index (papel),
+    KEY usuarios_vendedor_id_index (vendedor_id),
+    KEY usuarios_arquiteto_id_index (arquiteto_id),
+    KEY usuarios_deletado_em_index (deletado_em)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
