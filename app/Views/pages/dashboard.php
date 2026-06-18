@@ -74,6 +74,26 @@ $role = $user['papel'] ?? '';
                     <span>Perdidas</span>
                     <strong><?= $safe($counts['negociacoes_perdidas'] ?? 0) ?></strong>
                 </a>
+                <a class="metric-card" href="/atividades?status=pendente">
+                    <span>Atividades pendentes</span>
+                    <strong><?= $safe($counts['atividades_pendentes'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/atividades?status=pendente">
+                    <span>Atividades vencidas</span>
+                    <strong><?= $safe($counts['atividades_vencidas'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/reunioes?status=agendada">
+                    <span>Reunioes agendadas</span>
+                    <strong><?= $safe($counts['reunioes_agendadas'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/reunioes?status=realizada">
+                    <span>Reunioes realizadas</span>
+                    <strong><?= $safe($counts['reunioes_realizadas'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/tentativas-reuniao">
+                    <span>Tentativas 7 dias</span>
+                    <strong><?= $safe($counts['tentativas_7_dias'] ?? 0) ?></strong>
+                </a>
             </div>
         </div>
     </section>
@@ -111,6 +131,26 @@ $role = $user['papel'] ?? '';
                 <a class="metric-card" href="/negociacoes?status=perdida">
                     <span>Perdidas</span>
                     <strong><?= $safe($counts['negociacoes_perdidas'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/atividades?status=pendente">
+                    <span>Atividades pendentes</span>
+                    <strong><?= $safe($counts['atividades_pendentes'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/atividades?status=pendente">
+                    <span>Atividades vencidas</span>
+                    <strong><?= $safe($counts['atividades_vencidas'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/reunioes?status=agendada">
+                    <span>Reunioes agendadas</span>
+                    <strong><?= $safe($counts['reunioes_agendadas'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/reunioes?status=realizada">
+                    <span>Reunioes realizadas</span>
+                    <strong><?= $safe($counts['reunioes_realizadas'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/tentativas-reuniao">
+                    <span>Tentativas 7 dias</span>
+                    <strong><?= $safe($counts['tentativas_7_dias'] ?? 0) ?></strong>
                 </a>
             </div>
         </div>

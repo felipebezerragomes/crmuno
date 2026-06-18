@@ -1,0 +1,84 @@
+<?php
+
+$safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'), ENT_QUOTES, 'UTF-8');
+$eventos = [
+    'atividade_criada',
+    'atividade_realizada',
+    'atividade_cancelada',
+    'tentativa_reuniao',
+    'reuniao_agendada',
+    'reuniao_realizada',
+    'reuniao_cancelada',
+    'negociacao_criada',
+    'negociacao_atualizada',
+    'etapa_alterada',
+    'negociacao_ganha',
+    'negociacao_perdida',
+    'negociacao_reaberta',
+    'observacao',
+    'sistema',
+];
+?>
+<section class="page-header">
+    <div>
+        <h1>Historico comercial</h1>
+        <p>Linha do tempo dos principais eventos comerciais.</p>
+    </div>
+</section>
+
+<section class="toolbar">
+    <form method="get" action="/historico-comercial" class="search-form search-form--wide">
+        <input name="q" value="<?= $safe($filters['q'] ?? '') ?>" placeholder="Buscar por titulo, descricao, cliente ou negociacao">
+        <select name="tipo_evento" aria-label="Tipo de evento">
+            <option value="">Todos os eventos</option>
+            <?php foreach ($eventos as $evento): ?>
+                <option value="<?= $safe($evento) ?>" <?= ($filters['tipo_evento'] ?? '') === $evento ? 'selected' : '' ?>><?= $safe($evento) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <button class="button button--muted" type="submit">Filtrar</button>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Tipo</th>
+                    <th>Titulo</th>
+                    <th>Descricao</th>
+                    <th>Cliente</th>
+                    <th>Especificador</th>
+                    <th>Negociacao</th>
+                    <th>Vendedor</th>
+                    <th>Usuario</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($historicos as $historico): ?>
+                    <tr>
+                        <td><?= $safe($historico['criado_em']) ?></td>
+                        <td><?= $safe($historico['tipo_evento']) ?></td>
+                        <td><?= $safe($historico['titulo']) ?></td>
+                        <td><?= $safe($historico['descricao']) ?></td>
+                        <td><?= $safe($historico['cliente_nome']) ?></td>
+                        <td><?= $safe($historico['arquiteto_nome']) ?></td>
+                        <td>
+                            <?php if ($historico['negociacao_id']): ?>
+                                <a href="/negociacoes/<?= (int) $historico['negociacao_id'] ?>"><?= $safe($historico['negociacao_titulo']) ?></a>
+                            <?php else: ?>
+                                <?= $safe(null) ?>
+                            <?php endif; ?>
+                        </td>
+                        <td><?= $safe($historico['vendedor_nome']) ?></td>
+                        <td><?= $safe($historico['usuario_nome']) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                <?php if (empty($historicos)): ?>
+                    <tr><td colspan="9" class="empty-state">Nenhum historico encontrado.</td></tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</section>

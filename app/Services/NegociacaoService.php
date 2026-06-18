@@ -17,6 +17,13 @@ class NegociacaoService
 {
     private const TEMPERATURAS = ['fria', 'morna', 'quente'];
 
+    private HistoricoComercialService $history;
+
+    public function __construct()
+    {
+        $this->history = new HistoricoComercialService();
+    }
+
     public function all(array $filters = []): array
     {
         $vendedorId = Scope::isVendedor() ? Scope::currentVendedorIdOrFail() : null;
@@ -48,6 +55,8 @@ class NegociacaoService
         }
 
         $id = Negociacao::create($result['data']);
+        $record = Negociacao::find($id) ?? $result['data'];
+        $this->history->record('negociacao_criada', 'Negociacao criada', $record['titulo'] ?? null, $record, null, $record);
 
         return ['ok' => true, 'errors' => [], 'id' => $id];
     }
@@ -67,6 +76,8 @@ class NegociacaoService
         }
 
         Negociacao::update($id, $result['data']);
+        $after = Negociacao::find($id) ?? $result['data'];
+        $this->history->record('negociacao_atualizada', 'Negociacao atualizada', $after['titulo'] ?? null, $after, $record, $after);
 
         return ['ok' => true, 'errors' => [], 'id' => $id];
     }
@@ -94,6 +105,15 @@ class NegociacaoService
         }
 
         Negociacao::changeStage($id, $etapaId, (int) Auth::id());
+        $after = Negociacao::find($id) ?? $record;
+        $this->history->record(
+            'etapa_alterada',
+            'Etapa alterada',
+            'Nova etapa: ' . ($etapa['nome'] ?? ''),
+            $after,
+            $record,
+            $after
+        );
 
         return ['ok' => true, 'errors' => []];
     }
@@ -133,6 +153,8 @@ class NegociacaoService
         }
 
         Negociacao::reopen($id, (int) $etapa['id'], (int) Auth::id());
+        $after = Negociacao::find($id) ?? $record;
+        $this->history->record('negociacao_reaberta', 'Negociacao reaberta', $after['titulo'] ?? null, $after, $record, $after);
 
         return ['ok' => true, 'errors' => []];
     }
@@ -181,6 +203,15 @@ class NegociacaoService
             'probabilidade' => $codigoEtapa === 'ganho' ? 100 : 0,
             'atualizado_por' => (int) Auth::id(),
         ]);
+        $after = Negociacao::find($id) ?? $record;
+        $this->history->record(
+            $codigoEtapa === 'ganho' ? 'negociacao_ganha' : 'negociacao_perdida',
+            $codigoEtapa === 'ganho' ? 'Negociacao ganha' : 'Negociacao perdida',
+            $motivo,
+            $after,
+            $record,
+            $after
+        );
 
         return ['ok' => true, 'errors' => []];
     }

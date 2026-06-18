@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 use App\Controllers\AuthController;
 use App\Controllers\ArquitetoController;
+use App\Controllers\AtividadeController;
 use App\Controllers\ClienteController;
 use App\Controllers\DashboardController;
 use App\Controllers\EscritorioController;
 use App\Controllers\FunilController;
 use App\Controllers\FunilEtapaController;
+use App\Controllers\HistoricoComercialController;
 use App\Controllers\NegociacaoController;
 use App\Controllers\PerfilController;
+use App\Controllers\ReuniaoController;
+use App\Controllers\TentativaReuniaoController;
 use App\Controllers\UsuarioController;
 use App\Controllers\VendedorController;
 use App\Core\Auth;
@@ -91,6 +95,43 @@ $router->post('/negociacoes/{id}/perder', [NegociacaoController::class, 'lose'])
 $router->post('/negociacoes/{id}/reabrir', [NegociacaoController::class, 'reopen']);
 $router->post('/negociacoes/{id}/desativar', [NegociacaoController::class, 'deactivate']);
 $router->post('/negociacoes/{id}/ativar', [NegociacaoController::class, 'activate']);
+$router->get('/negociacoes/{id}/atividades/nova', [AtividadeController::class, 'createFromNegociacao']);
+$router->post('/negociacoes/{id}/atividades', [AtividadeController::class, 'storeFromNegociacao']);
+$router->get('/negociacoes/{id}/tentativas-reuniao/nova', [TentativaReuniaoController::class, 'createFromNegociacao']);
+$router->post('/negociacoes/{id}/tentativas-reuniao', [TentativaReuniaoController::class, 'storeFromNegociacao']);
+$router->get('/negociacoes/{id}/reunioes/nova', [ReuniaoController::class, 'createFromNegociacao']);
+$router->post('/negociacoes/{id}/reunioes', [ReuniaoController::class, 'storeFromNegociacao']);
+
+$router->get('/atividades', [AtividadeController::class, 'index']);
+$router->get('/atividades/nova', [AtividadeController::class, 'create']);
+$router->post('/atividades', [AtividadeController::class, 'store']);
+$router->get('/atividades/{id}/editar', [AtividadeController::class, 'edit']);
+$router->post('/atividades/{id}', [AtividadeController::class, 'update']);
+$router->post('/atividades/{id}/realizar', [AtividadeController::class, 'complete']);
+$router->post('/atividades/{id}/cancelar', [AtividadeController::class, 'cancel']);
+$router->post('/atividades/{id}/desativar', [AtividadeController::class, 'deactivate']);
+$router->post('/atividades/{id}/ativar', [AtividadeController::class, 'activate']);
+
+$router->get('/tentativas-reuniao', [TentativaReuniaoController::class, 'index']);
+$router->get('/tentativas-reuniao/nova', [TentativaReuniaoController::class, 'create']);
+$router->post('/tentativas-reuniao', [TentativaReuniaoController::class, 'store']);
+$router->get('/tentativas-reuniao/{id}/editar', [TentativaReuniaoController::class, 'edit']);
+$router->post('/tentativas-reuniao/{id}', [TentativaReuniaoController::class, 'update']);
+$router->post('/tentativas-reuniao/{id}/desativar', [TentativaReuniaoController::class, 'deactivate']);
+$router->post('/tentativas-reuniao/{id}/ativar', [TentativaReuniaoController::class, 'activate']);
+
+$router->get('/reunioes', [ReuniaoController::class, 'index']);
+$router->get('/reunioes/nova', [ReuniaoController::class, 'create']);
+$router->post('/reunioes', [ReuniaoController::class, 'store']);
+$router->get('/reunioes/{id}', [ReuniaoController::class, 'show']);
+$router->get('/reunioes/{id}/editar', [ReuniaoController::class, 'edit']);
+$router->post('/reunioes/{id}', [ReuniaoController::class, 'update']);
+$router->post('/reunioes/{id}/realizar', [ReuniaoController::class, 'complete']);
+$router->post('/reunioes/{id}/cancelar', [ReuniaoController::class, 'cancel']);
+$router->post('/reunioes/{id}/desativar', [ReuniaoController::class, 'deactivate']);
+$router->post('/reunioes/{id}/ativar', [ReuniaoController::class, 'activate']);
+
+$router->get('/historico-comercial', [HistoricoComercialController::class, 'index']);
 
 $router->get('/usuarios', [UsuarioController::class, 'index']);
 $router->get('/usuarios/novo', [UsuarioController::class, 'create']);

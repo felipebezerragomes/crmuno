@@ -11,9 +11,13 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Core\Scope;
 use App\Models\Arquiteto;
+use App\Models\Atividade;
 use App\Models\Cliente;
 use App\Models\Escritorio;
 use App\Models\FunilEtapa;
+use App\Models\HistoricoComercial;
+use App\Models\Reuniao;
+use App\Models\TentativaReuniao;
 use App\Models\Vendedor;
 use App\Services\NegociacaoService;
 
@@ -85,10 +89,21 @@ class NegociacaoController
             'title' => 'Negociacao',
             'negociacao' => $record,
             'etapasAbertas' => FunilEtapa::activeForNegotiation(),
+            'atividades' => Atividade::byNegociacao((int) $record['id']),
+            'tentativas' => TentativaReuniao::byNegociacao((int) $record['id']),
+            'reunioes' => Reuniao::byNegociacao((int) $record['id']),
+            'historicos' => HistoricoComercial::byNegociacao((int) $record['id']),
             'canUpdate' => Permission::can('negociacoes.update') || Permission::can('negociacoes.update_own'),
             'canChangeStage' => Permission::can('negociacoes.change_stage') || Permission::can('negociacoes.change_stage_own'),
             'canClose' => Permission::can('negociacoes.close') || Permission::can('negociacoes.close_own'),
             'canReopen' => Permission::can('negociacoes.reopen') || Permission::can('negociacoes.reopen_own'),
+            'canCreateAtividade' => Permission::can('atividades.create') || Permission::can('atividades.create_own'),
+            'canCompleteAtividade' => Permission::can('atividades.complete') || Permission::can('atividades.complete_own'),
+            'canCancelAtividade' => Permission::can('atividades.cancel') || Permission::can('atividades.cancel_own'),
+            'canCreateTentativa' => Permission::can('tentativas.create') || Permission::can('tentativas.create_own'),
+            'canCreateReuniao' => Permission::can('reunioes.create') || Permission::can('reunioes.create_own'),
+            'canCompleteReuniao' => Permission::can('reunioes.complete') || Permission::can('reunioes.complete_own'),
+            'canCancelReuniao' => Permission::can('reunioes.cancel') || Permission::can('reunioes.cancel_own'),
         ]);
     }
 

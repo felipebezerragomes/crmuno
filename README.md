@@ -2,9 +2,9 @@
 
 CRM Munó em PHP 8.2, Apache e MySQL via Docker, sem Laravel, sem Node obrigatório e sem Composer obrigatório nesta etapa.
 
-## Etapa 04
+## Etapa 05
 
-Esta etapa cria a base da carteira comercial e adiciona o módulo de funil/negociações:
+Esta etapa cria a base da carteira comercial, funil/negociações e adiciona acompanhamento comercial:
 
 - CRUD de usuários, vendedores e especificadores;
 - CRUD de escritórios;
@@ -13,11 +13,17 @@ Esta etapa cria a base da carteira comercial e adiciona o módulo de funil/negoc
 - funil comercial com etapas configuráveis por admin;
 - CRUD de negociações;
 - mudança de etapa, ganhar, perder, reabrir, ativar e desativar negociação;
+- migration runner simples em `database/migrate.php`;
+- atividades/tarefas comerciais;
+- tentativas de reunião;
+- reuniões agendadas e realizadas;
+- histórico comercial append-only;
+- integração de atividades, tentativas, reuniões e histórico no detalhe da negociação;
 - escopo de acesso por vendedor;
 - menus por permissão;
-- dashboard com contadores simples por papel e indicadores de negociações.
+- dashboard com contadores simples por papel, indicadores de negociações, atividades e reuniões.
 
-Ainda não foram implementados produtos, itens de orçamento, atividades, tentativas, reuniões, eventos, Círculo Munó, importações ou integrações externas.
+Ainda não foram implementados orçamentos, produtos, itens de orçamento, eventos, Círculo Munó, importações ou integrações externas.
 
 ## Subir Localmente
 
@@ -40,9 +46,10 @@ Senha: password
 Se o volume `db_data` já existir, o MySQL não executa automaticamente novas migrations de `docker-entrypoint-initdb.d`. Para desenvolvimento, aplique as migrations novas manualmente ou recrie o banco local:
 
 ```bash
-docker compose down -v
-docker compose up -d --build
+docker compose exec app php database/migrate.php
 ```
+
+O runner cria a tabela `migrations`, aplica apenas arquivos `.sql` ainda não registrados em `database/migrations/` e mostra a saída no terminal. Se uma base local já recebeu migrations manualmente antes da criação do runner, a primeira execução registra tudo depois de reexecutar os scripts idempotentes. Em desenvolvimento, também é possível recriar o banco com `docker compose down -v`, mas nunca apague dados automaticamente em produção.
 
 ## Banco
 
@@ -67,6 +74,10 @@ Migrations atuais:
 - `006_update_arquitetos_add_escritorio_id.sql`
 - `007_create_funil_etapas.sql`
 - `008_create_negociacoes.sql`
+- `009_create_atividades.sql`
+- `010_create_tentativas_reuniao.sql`
+- `011_create_reunioes.sql`
+- `012_create_historico_comercial.sql`
 
 Tabelas principais:
 
@@ -77,6 +88,11 @@ Tabelas principais:
 - `clientes`
 - `funil_etapas`
 - `negociacoes`
+- `atividades`
+- `tentativas_reuniao`
+- `reunioes`
+- `historico_comercial`
+- `migrations`
 
 ## Rotas
 
@@ -113,6 +129,51 @@ Negociações:
 - `POST /negociacoes/{id}/reabrir`
 - `POST /negociacoes/{id}/desativar`
 - `POST /negociacoes/{id}/ativar`
+- `GET /negociacoes/{id}/atividades/nova`
+- `POST /negociacoes/{id}/atividades`
+- `GET /negociacoes/{id}/tentativas-reuniao/nova`
+- `POST /negociacoes/{id}/tentativas-reuniao`
+- `GET /negociacoes/{id}/reunioes/nova`
+- `POST /negociacoes/{id}/reunioes`
+
+Atividades:
+
+- `GET /atividades`
+- `GET /atividades/nova`
+- `POST /atividades`
+- `GET /atividades/{id}/editar`
+- `POST /atividades/{id}`
+- `POST /atividades/{id}/realizar`
+- `POST /atividades/{id}/cancelar`
+- `POST /atividades/{id}/desativar`
+- `POST /atividades/{id}/ativar`
+
+Tentativas de reunião:
+
+- `GET /tentativas-reuniao`
+- `GET /tentativas-reuniao/nova`
+- `POST /tentativas-reuniao`
+- `GET /tentativas-reuniao/{id}/editar`
+- `POST /tentativas-reuniao/{id}`
+- `POST /tentativas-reuniao/{id}/desativar`
+- `POST /tentativas-reuniao/{id}/ativar`
+
+Reuniões:
+
+- `GET /reunioes`
+- `GET /reunioes/nova`
+- `POST /reunioes`
+- `GET /reunioes/{id}`
+- `GET /reunioes/{id}/editar`
+- `POST /reunioes/{id}`
+- `POST /reunioes/{id}/realizar`
+- `POST /reunioes/{id}/cancelar`
+- `POST /reunioes/{id}/desativar`
+- `POST /reunioes/{id}/ativar`
+
+Histórico:
+
+- `GET /historico-comercial`
 
 Usuários:
 
@@ -170,59 +231,52 @@ Clientes:
 
 Admin:
 
-- acessa usuários, vendedores, escritórios, especificadores, clientes, funil e negociações;
+- acessa usuários, vendedores, escritórios, especificadores, clientes, funil, negociações, atividades, tentativas, reuniões e histórico;
 - gerencia etapas do funil;
-- cria, edita, move etapa, ganha, perde, reabre, ativa e desativa todos os registros permitidos.
+- cria, edita, move etapa, ganha, perde, reabre, realiza, cancela, ativa e desativa todos os registros permitidos.
 
 Vendedor:
 
 - acessa somente escritórios, especificadores e clientes com `vendedor_id` igual ao seu vínculo;
 - acessa somente negociações com `vendedor_id` igual ao seu vínculo;
-- ao criar escritório, cliente ou negociação, o sistema força o `vendedor_id` do usuário logado;
+- acessa somente atividades, tentativas, reuniões e histórico com `vendedor_id` igual ao seu vínculo;
+- ao criar escritório, cliente, negociação, atividade, tentativa ou reunião, o sistema força o `vendedor_id` do usuário logado;
 - não acessa usuários nem vendedores.
 
 Especificador:
 
 - acessa apenas dashboard e perfil nesta etapa;
-- não acessa `/escritorios`, `/clientes`, `/funil` nem `/negociacoes`.
+- não acessa `/escritorios`, `/clientes`, `/funil`, `/negociacoes`, `/atividades`, `/tentativas-reuniao`, `/reunioes` nem `/historico-comercial`.
 
 As permissões estão em `config/permissions.php`. O escopo por vendedor fica centralizado em `app/Core/Scope.php`.
 
 ## Checklist Manual
 
 1. Subir Docker: `docker compose up -d --build`.
-2. Login como admin: `admin@crmuno.local` / `password`.
-3. Criar vendedor A.
-4. Criar vendedor B.
-5. Criar escritório para vendedor A.
-6. Criar escritório para vendedor B.
-7. Criar especificador para vendedor A e vincular ao escritório A.
-8. Criar cliente para vendedor A e vincular ao especificador A.
-9. Criar usuário vendedor vinculado ao vendedor A.
-10. Criar usuário especificador vinculado ao especificador A.
-11. Fazer logout.
-12. Login como vendedor A.
-13. Confirmar que vendedor A vê apenas escritório A.
-14. Confirmar que vendedor A vê apenas cliente A.
-15. Tentar acessar a edição do escritório B pela URL direta e confirmar acesso negado.
-16. Tentar acessar a edição do cliente B pela URL direta e confirmar acesso negado.
-17. Criar negociação para cliente A.
-18. Confirmar que a negociação aparece em `/funil`.
-19. Mover a negociação entre etapas abertas.
-20. Marcar a negociação como ganha.
-21. Reabrir a negociação.
-22. Marcar a negociação como perdida informando motivo.
-23. Fazer logout.
-24. Login como vendedor A.
-25. Confirmar que vendedor A vê apenas as próprias negociações.
-26. Tentar acessar uma negociação de vendedor B pela URL direta e confirmar acesso negado.
-27. Fazer logout.
-28. Login como especificador.
-29. Confirmar que especificador não acessa `/escritorios`.
-30. Confirmar que especificador não acessa `/clientes`.
-31. Confirmar que especificador não acessa `/funil`.
-32. Confirmar que especificador não acessa `/negociacoes`.
-33. Confirmar que `/perfil` funciona para todos.
+2. Rodar migrations: `docker compose exec app php database/migrate.php`.
+3. Login como admin: `admin@crmuno.local` / `password`.
+4. Criar uma negociação, se ainda não existir.
+5. Criar atividade vinculada à negociação.
+6. Marcar atividade como realizada.
+7. Confirmar registro no histórico da negociação.
+8. Registrar tentativa de reunião vinculada à negociação.
+9. Criar reunião vinculada à negociação.
+10. Marcar reunião como realizada.
+11. Confirmar histórico na tela de detalhe da negociação.
+12. Criar vendedor A e vendedor B, se ainda não existirem.
+13. Criar negociação A para vendedor A.
+14. Criar negociação B para vendedor B.
+15. Criar usuário vendedor vinculado ao vendedor A.
+16. Fazer logout.
+17. Login como vendedor A.
+18. Confirmar que vendedor A vê apenas atividades, reuniões e histórico da própria carteira.
+19. Tentar acessar atividade/reunião de vendedor B por URL direta e confirmar acesso negado.
+20. Fazer logout.
+21. Login como especificador.
+22. Confirmar que especificador não acessa `/atividades`.
+23. Confirmar que especificador não acessa `/tentativas-reuniao`.
+24. Confirmar que especificador não acessa `/reunioes`.
+25. Confirmar que especificador não acessa `/historico-comercial`.
 
 ## Segurança
 
@@ -231,5 +285,8 @@ As permissões estão em `config/permissions.php`. O escopo por vendedor fica ce
 - Queries usam PDO prepared statements.
 - Vendedor não pode usar `vendedor_id` enviado no formulário para assumir carteira de outro vendedor.
 - Vendedor não pode criar, editar, mover ou encerrar negociação fora da própria carteira.
+- Vendedor não pode criar, editar, realizar ou cancelar atividades/reuniões fora da própria carteira.
+- Vendedor não pode registrar tentativa ou visualizar histórico fora da própria carteira.
 - Negociações são encerradas por ações dedicadas de ganhar/perder, sem confiar em `status` enviado pelo formulário.
+- Histórico comercial é append-only e registrado automaticamente nos principais eventos.
 - Especificador não recebe permissões para cadastros comerciais internos nesta etapa.

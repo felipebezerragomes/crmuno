@@ -42,6 +42,10 @@ services:
       - ./database/migrations/006_update_arquitetos_add_escritorio_id.sql:/docker-entrypoint-initdb.d/006_update_arquitetos_add_escritorio_id.sql:ro
       - ./database/migrations/007_create_funil_etapas.sql:/docker-entrypoint-initdb.d/007_create_funil_etapas.sql:ro
       - ./database/migrations/008_create_negociacoes.sql:/docker-entrypoint-initdb.d/008_create_negociacoes.sql:ro
+      - ./database/migrations/009_create_atividades.sql:/docker-entrypoint-initdb.d/009_create_atividades.sql:ro
+      - ./database/migrations/010_create_tentativas_reuniao.sql:/docker-entrypoint-initdb.d/010_create_tentativas_reuniao.sql:ro
+      - ./database/migrations/011_create_reunioes.sql:/docker-entrypoint-initdb.d/011_create_reunioes.sql:ro
+      - ./database/migrations/012_create_historico_comercial.sql:/docker-entrypoint-initdb.d/012_create_historico_comercial.sql:ro
       - ./database/seeds/admin_user.sql:/docker-entrypoint-initdb.d/010_admin_user.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]

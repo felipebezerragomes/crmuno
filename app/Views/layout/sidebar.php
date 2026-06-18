@@ -15,13 +15,17 @@ $isActive = static function (string $href) use ($currentPath): string {
 
 $menu = [
     ['/dashboard', 'Dashboard', true],
-    ['/funil', 'Funil', Permission::can('funil.view_all') || Permission::can('funil.view_own')],
-    ['/negociacoes', 'Negociacoes', Permission::can('negociacoes.view_all') || Permission::can('negociacoes.view_own')],
     ['/usuarios', 'Usuarios', Permission::can('usuarios.view')],
     ['/vendedores', 'Vendedores', Permission::can('vendedores.view')],
     ['/escritorios', 'Escritorios', Permission::can('escritorios.view_all') || Permission::can('escritorios.view_own')],
     ['/arquitetos', 'Especificadores', Permission::can('arquitetos.view_all') || Permission::can('arquitetos.view_own')],
     ['/clientes', 'Clientes', Permission::can('clientes.view_all') || Permission::can('clientes.view_own')],
+    ['/funil', 'Funil', Permission::can('funil.view_all') || Permission::can('funil.view_own')],
+    ['/negociacoes', 'Negociacoes', Permission::can('negociacoes.view_all') || Permission::can('negociacoes.view_own')],
+    ['/atividades', 'Atividades', Permission::can('atividades.view_all') || Permission::can('atividades.view_own')],
+    ['/tentativas-reuniao', 'Tentativas de Reuniao', Permission::can('tentativas.view_all') || Permission::can('tentativas.view_own')],
+    ['/reunioes', 'Reunioes', Permission::can('reunioes.view_all') || Permission::can('reunioes.view_own')],
+    ['/historico-comercial', 'Historico Comercial', Permission::can('historico.view_all') || Permission::can('historico.view_own')],
     ['/perfil', 'Perfil', Permission::can('perfil.view_own')],
 ];
 ?>

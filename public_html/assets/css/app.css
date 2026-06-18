@@ -385,7 +385,8 @@ a {
 .deal-card__stage select,
 .deal-card__actions input,
 .stack-form input,
-.stack-form select {
+.stack-form select,
+.stack-form textarea {
     background: #ffffff;
     border: 1px solid rgba(28, 27, 25, 0.16);
     border-radius: 6px;
@@ -394,6 +395,11 @@ a {
     min-height: 42px;
     padding: 9px 11px;
     width: 100%;
+}
+
+.stack-form textarea {
+    min-height: 96px;
+    resize: vertical;
 }
 
 .form-field textarea {
