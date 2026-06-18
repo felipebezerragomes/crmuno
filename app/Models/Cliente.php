@@ -49,6 +49,22 @@ class Cliente
         return $row ?: null;
     }
 
+    public static function activeByScope(?int $vendedorId = null): array
+    {
+        $sql = 'SELECT * FROM clientes WHERE ativo = 1 AND deletado_em IS NULL';
+        $params = [];
+
+        if ($vendedorId !== null) {
+            $sql .= ' AND vendedor_id = :vendedor_id';
+            $params['vendedor_id'] = $vendedorId;
+        }
+
+        $statement = Database::connection()->prepare($sql . ' ORDER BY nome');
+        $statement->execute($params);
+
+        return $statement->fetchAll();
+    }
+
     public static function create(array $data): int
     {
         $statement = Database::connection()->prepare(

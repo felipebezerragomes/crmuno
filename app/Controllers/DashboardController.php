@@ -12,6 +12,7 @@ use App\Core\Scope;
 use App\Models\Arquiteto;
 use App\Models\Cliente;
 use App\Models\Escritorio;
+use App\Models\Negociacao;
 use App\Models\Vendedor;
 
 class DashboardController
@@ -21,6 +22,7 @@ class DashboardController
         Auth::requireLogin();
 
         $vendedorId = Scope::isVendedor() ? Scope::vendedorId() : null;
+        $negociacoes = Scope::isEspecificador() ? null : Negociacao::stats($vendedorId);
 
         Response::view('pages/dashboard', [
             'title' => 'Dashboard',
@@ -31,6 +33,10 @@ class DashboardController
                 'escritorios' => Escritorio::countActive($vendedorId),
                 'arquitetos' => Arquiteto::countActive($vendedorId),
                 'clientes' => Cliente::countActive($vendedorId),
+                'negociacoes_abertas' => $negociacoes['abertas'] ?? null,
+                'negociacoes_valor_aberto' => $negociacoes['valor_aberto'] ?? null,
+                'negociacoes_ganhas' => $negociacoes['ganhas'] ?? null,
+                'negociacoes_perdidas' => $negociacoes['perdidas'] ?? null,
             ],
             'diagnostics' => [
                 'php_version' => PHP_VERSION,

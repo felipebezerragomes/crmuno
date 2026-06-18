@@ -7,6 +7,9 @@ use App\Controllers\ArquitetoController;
 use App\Controllers\ClienteController;
 use App\Controllers\DashboardController;
 use App\Controllers\EscritorioController;
+use App\Controllers\FunilController;
+use App\Controllers\FunilEtapaController;
+use App\Controllers\NegociacaoController;
 use App\Controllers\PerfilController;
 use App\Controllers\UsuarioController;
 use App\Controllers\VendedorController;
@@ -66,6 +69,28 @@ $router->get('/login', [AuthController::class, 'showLogin']);
 $router->post('/login', [AuthController::class, 'login']);
 $router->post('/logout', [AuthController::class, 'logout']);
 $router->get('/dashboard', [DashboardController::class, 'index']);
+
+$router->get('/funil', [FunilController::class, 'index']);
+$router->get('/funil/etapas', [FunilEtapaController::class, 'index']);
+$router->get('/funil/etapas/nova', [FunilEtapaController::class, 'create']);
+$router->post('/funil/etapas', [FunilEtapaController::class, 'store']);
+$router->get('/funil/etapas/{id}/editar', [FunilEtapaController::class, 'edit']);
+$router->post('/funil/etapas/{id}', [FunilEtapaController::class, 'update']);
+$router->post('/funil/etapas/{id}/desativar', [FunilEtapaController::class, 'deactivate']);
+$router->post('/funil/etapas/{id}/ativar', [FunilEtapaController::class, 'activate']);
+
+$router->get('/negociacoes', [NegociacaoController::class, 'index']);
+$router->get('/negociacoes/nova', [NegociacaoController::class, 'create']);
+$router->post('/negociacoes', [NegociacaoController::class, 'store']);
+$router->get('/negociacoes/{id}', [NegociacaoController::class, 'show']);
+$router->get('/negociacoes/{id}/editar', [NegociacaoController::class, 'edit']);
+$router->post('/negociacoes/{id}', [NegociacaoController::class, 'update']);
+$router->post('/negociacoes/{id}/etapa', [NegociacaoController::class, 'changeStage']);
+$router->post('/negociacoes/{id}/ganhar', [NegociacaoController::class, 'win']);
+$router->post('/negociacoes/{id}/perder', [NegociacaoController::class, 'lose']);
+$router->post('/negociacoes/{id}/reabrir', [NegociacaoController::class, 'reopen']);
+$router->post('/negociacoes/{id}/desativar', [NegociacaoController::class, 'deactivate']);
+$router->post('/negociacoes/{id}/ativar', [NegociacaoController::class, 'activate']);
 
 $router->get('/usuarios', [UsuarioController::class, 'index']);
 $router->get('/usuarios/novo', [UsuarioController::class, 'create']);

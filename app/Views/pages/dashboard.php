@@ -1,6 +1,7 @@
 <?php
 
 $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'), ENT_QUOTES, 'UTF-8');
+$money = static fn ($value): string => 'R$ ' . number_format((float) ($value ?? 0), 2, ',', '.');
 $role = $user['papel'] ?? '';
 ?>
 <section class="page-header">
@@ -57,6 +58,22 @@ $role = $user['papel'] ?? '';
                     <span>Clientes ativos</span>
                     <strong><?= $safe($counts['clientes'] ?? 0) ?></strong>
                 </a>
+                <a class="metric-card" href="/funil">
+                    <span>Negociacoes abertas</span>
+                    <strong><?= $safe($counts['negociacoes_abertas'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/negociacoes?status=aberta">
+                    <span>Valor aberto</span>
+                    <strong class="metric-card__money"><?= $safe($money($counts['negociacoes_valor_aberto'] ?? 0)) ?></strong>
+                </a>
+                <a class="metric-card" href="/negociacoes?status=ganha">
+                    <span>Ganhas</span>
+                    <strong><?= $safe($counts['negociacoes_ganhas'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/negociacoes?status=perdida">
+                    <span>Perdidas</span>
+                    <strong><?= $safe($counts['negociacoes_perdidas'] ?? 0) ?></strong>
+                </a>
             </div>
         </div>
     </section>
@@ -78,6 +95,22 @@ $role = $user['papel'] ?? '';
                 <a class="metric-card" href="/clientes">
                     <span>Clientes</span>
                     <strong><?= $safe($counts['clientes'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/funil">
+                    <span>Negociacoes abertas</span>
+                    <strong><?= $safe($counts['negociacoes_abertas'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/negociacoes?status=aberta">
+                    <span>Valor aberto</span>
+                    <strong class="metric-card__money"><?= $safe($money($counts['negociacoes_valor_aberto'] ?? 0)) ?></strong>
+                </a>
+                <a class="metric-card" href="/negociacoes?status=ganha">
+                    <span>Ganhas</span>
+                    <strong><?= $safe($counts['negociacoes_ganhas'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/negociacoes?status=perdida">
+                    <span>Perdidas</span>
+                    <strong><?= $safe($counts['negociacoes_perdidas'] ?? 0) ?></strong>
                 </a>
             </div>
         </div>

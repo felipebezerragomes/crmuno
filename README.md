@@ -2,19 +2,22 @@
 
 CRM Munó em PHP 8.2, Apache e MySQL via Docker, sem Laravel, sem Node obrigatório e sem Composer obrigatório nesta etapa.
 
-## Etapa 03
+## Etapa 04
 
-Esta etapa cria a base da carteira comercial:
+Esta etapa cria a base da carteira comercial e adiciona o módulo de funil/negociações:
 
 - CRUD de usuários, vendedores e especificadores;
 - CRUD de escritórios;
 - CRUD de clientes;
 - vínculo entre vendedor, escritório, especificador e cliente;
+- funil comercial com etapas configuráveis por admin;
+- CRUD de negociações;
+- mudança de etapa, ganhar, perder, reabrir, ativar e desativar negociação;
 - escopo de acesso por vendedor;
 - menus por permissão;
-- dashboard com contadores simples por papel.
+- dashboard com contadores simples por papel e indicadores de negociações.
 
-Ainda não foram implementados funil, negociações, atividades, orçamentos, eventos, Círculo Munó, importações ou integrações externas.
+Ainda não foram implementados produtos, itens de orçamento, atividades, tentativas, reuniões, eventos, Círculo Munó, importações ou integrações externas.
 
 ## Subir Localmente
 
@@ -62,6 +65,8 @@ Migrations atuais:
 - `004_create_escritorios.sql`
 - `005_create_clientes.sql`
 - `006_update_arquitetos_add_escritorio_id.sql`
+- `007_create_funil_etapas.sql`
+- `008_create_negociacoes.sql`
 
 Tabelas principais:
 
@@ -70,6 +75,8 @@ Tabelas principais:
 - `arquitetos`
 - `escritorios`
 - `clientes`
+- `funil_etapas`
+- `negociacoes`
 
 ## Rotas
 
@@ -80,6 +87,32 @@ Autenticação:
 - `POST /logout`
 - `GET /dashboard`
 - `GET /perfil`
+
+Funil:
+
+- `GET /funil`
+- `GET /funil/etapas`
+- `GET /funil/etapas/nova`
+- `POST /funil/etapas`
+- `GET /funil/etapas/{id}/editar`
+- `POST /funil/etapas/{id}`
+- `POST /funil/etapas/{id}/desativar`
+- `POST /funil/etapas/{id}/ativar`
+
+Negociações:
+
+- `GET /negociacoes`
+- `GET /negociacoes/nova`
+- `POST /negociacoes`
+- `GET /negociacoes/{id}`
+- `GET /negociacoes/{id}/editar`
+- `POST /negociacoes/{id}`
+- `POST /negociacoes/{id}/etapa`
+- `POST /negociacoes/{id}/ganhar`
+- `POST /negociacoes/{id}/perder`
+- `POST /negociacoes/{id}/reabrir`
+- `POST /negociacoes/{id}/desativar`
+- `POST /negociacoes/{id}/ativar`
 
 Usuários:
 
@@ -137,19 +170,21 @@ Clientes:
 
 Admin:
 
-- acessa usuários, vendedores, escritórios, especificadores e clientes;
-- cria, edita, ativa e desativa todos os registros.
+- acessa usuários, vendedores, escritórios, especificadores, clientes, funil e negociações;
+- gerencia etapas do funil;
+- cria, edita, move etapa, ganha, perde, reabre, ativa e desativa todos os registros permitidos.
 
 Vendedor:
 
 - acessa somente escritórios, especificadores e clientes com `vendedor_id` igual ao seu vínculo;
-- ao criar escritório ou cliente, o sistema força o `vendedor_id` do usuário logado;
+- acessa somente negociações com `vendedor_id` igual ao seu vínculo;
+- ao criar escritório, cliente ou negociação, o sistema força o `vendedor_id` do usuário logado;
 - não acessa usuários nem vendedores.
 
 Especificador:
 
 - acessa apenas dashboard e perfil nesta etapa;
-- não acessa `/escritorios` nem `/clientes`.
+- não acessa `/escritorios`, `/clientes`, `/funil` nem `/negociacoes`.
 
 As permissões estão em `config/permissions.php`. O escopo por vendedor fica centralizado em `app/Core/Scope.php`.
 
@@ -171,11 +206,23 @@ As permissões estão em `config/permissions.php`. O escopo por vendedor fica ce
 14. Confirmar que vendedor A vê apenas cliente A.
 15. Tentar acessar a edição do escritório B pela URL direta e confirmar acesso negado.
 16. Tentar acessar a edição do cliente B pela URL direta e confirmar acesso negado.
-17. Fazer logout.
-18. Login como especificador.
-19. Confirmar que especificador não acessa `/escritorios`.
-20. Confirmar que especificador não acessa `/clientes`.
-21. Confirmar que `/perfil` funciona para todos.
+17. Criar negociação para cliente A.
+18. Confirmar que a negociação aparece em `/funil`.
+19. Mover a negociação entre etapas abertas.
+20. Marcar a negociação como ganha.
+21. Reabrir a negociação.
+22. Marcar a negociação como perdida informando motivo.
+23. Fazer logout.
+24. Login como vendedor A.
+25. Confirmar que vendedor A vê apenas as próprias negociações.
+26. Tentar acessar uma negociação de vendedor B pela URL direta e confirmar acesso negado.
+27. Fazer logout.
+28. Login como especificador.
+29. Confirmar que especificador não acessa `/escritorios`.
+30. Confirmar que especificador não acessa `/clientes`.
+31. Confirmar que especificador não acessa `/funil`.
+32. Confirmar que especificador não acessa `/negociacoes`.
+33. Confirmar que `/perfil` funciona para todos.
 
 ## Segurança
 
@@ -183,4 +230,6 @@ As permissões estão em `config/permissions.php`. O escopo por vendedor fica ce
 - Senhas usam `password_hash` e `password_verify`.
 - Queries usam PDO prepared statements.
 - Vendedor não pode usar `vendedor_id` enviado no formulário para assumir carteira de outro vendedor.
+- Vendedor não pode criar, editar, mover ou encerrar negociação fora da própria carteira.
+- Negociações são encerradas por ações dedicadas de ganhar/perder, sem confiar em `status` enviado pelo formulário.
 - Especificador não recebe permissões para cadastros comerciais internos nesta etapa.

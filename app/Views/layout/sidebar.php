@@ -15,6 +15,8 @@ $isActive = static function (string $href) use ($currentPath): string {
 
 $menu = [
     ['/dashboard', 'Dashboard', true],
+    ['/funil', 'Funil', Permission::can('funil.view_all') || Permission::can('funil.view_own')],
+    ['/negociacoes', 'Negociacoes', Permission::can('negociacoes.view_all') || Permission::can('negociacoes.view_own')],
     ['/usuarios', 'Usuarios', Permission::can('usuarios.view')],
     ['/vendedores', 'Vendedores', Permission::can('vendedores.view')],
     ['/escritorios', 'Escritorios', Permission::can('escritorios.view_all') || Permission::can('escritorios.view_own')],
