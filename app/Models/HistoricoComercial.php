@@ -19,7 +19,7 @@ class HistoricoComercial
         }
 
         if (($filters['q'] ?? '') !== '') {
-            $sql .= ' AND (h.titulo LIKE :search OR h.descricao LIKE :search OR c.nome LIKE :search OR n.titulo LIKE :search OR o.numero LIKE :search OR o.titulo LIKE :search)';
+            $sql .= ' AND (h.titulo LIKE :search OR h.descricao LIKE :search OR c.nome LIKE :search OR n.titulo LIKE :search OR o.numero LIKE :search OR o.titulo LIKE :search OR ev.nome LIKE :search)';
             $params['search'] = '%' . $filters['q'] . '%';
         }
 
@@ -52,6 +52,18 @@ class HistoricoComercial
             self::baseSelect() . ' WHERE h.orcamento_id = :orcamento_id ORDER BY h.criado_em DESC, h.id DESC'
         );
         $statement->execute(['orcamento_id' => $orcamentoId]);
+
+        return $statement->fetchAll();
+    }
+
+    public static function byEntity(string $type, int $id): array
+    {
+        $statement = Database::connection()->prepare(
+            self::baseSelect() . ' WHERE h.entidade_tipo = :entidade_tipo
+                AND h.entidade_id = :entidade_id
+                ORDER BY h.criado_em DESC, h.id DESC'
+        );
+        $statement->execute(['entidade_tipo' => $type, 'entidade_id' => $id]);
 
         return $statement->fetchAll();
     }
@@ -93,6 +105,7 @@ class HistoricoComercial
                        n.titulo AS negociacao_titulo,
                        o.numero AS orcamento_numero,
                        o.titulo AS orcamento_titulo,
+                       ev.nome AS evento_nome,
                        c.nome AS cliente_nome,
                        ar.nome AS arquiteto_nome,
                        e.nome AS escritorio_nome,
@@ -101,6 +114,7 @@ class HistoricoComercial
                 INNER JOIN vendedores v ON v.id = h.vendedor_id
                 LEFT JOIN negociacoes n ON n.id = h.negociacao_id
                 LEFT JOIN orcamentos o ON o.id = h.orcamento_id
+                LEFT JOIN eventos ev ON ev.id = h.entidade_id AND h.entidade_tipo = \'evento\'
                 LEFT JOIN clientes c ON c.id = h.cliente_id
                 LEFT JOIN arquitetos ar ON ar.id = h.arquiteto_id
                 LEFT JOIN escritorios e ON e.id = h.escritorio_id

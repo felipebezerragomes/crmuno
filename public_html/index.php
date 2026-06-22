@@ -8,6 +8,9 @@ use App\Controllers\AtividadeController;
 use App\Controllers\ClienteController;
 use App\Controllers\DashboardController;
 use App\Controllers\EscritorioController;
+use App\Controllers\EventoController;
+use App\Controllers\EventoConviteController;
+use App\Controllers\EventoOrcamentoController;
 use App\Controllers\FunilController;
 use App\Controllers\FunilEtapaController;
 use App\Controllers\HistoricoComercialController;
@@ -161,6 +164,38 @@ $router->post('/orcamentos/{id}/itens', [OrcamentoItemController::class, 'store'
 $router->get('/orcamentos/{id}/itens/{itemId}/editar', [OrcamentoItemController::class, 'edit']);
 $router->post('/orcamentos/{id}/itens/{itemId}', [OrcamentoItemController::class, 'update']);
 $router->post('/orcamentos/{id}/itens/{itemId}/remover', [OrcamentoItemController::class, 'remove']);
+
+$router->get('/eventos', [EventoController::class, 'index']);
+$router->get('/eventos/novo', [EventoController::class, 'create']);
+$router->post('/eventos', [EventoController::class, 'store']);
+$router->get('/eventos/{id}', [EventoController::class, 'show']);
+$router->get('/eventos/{id}/editar', [EventoController::class, 'edit']);
+$router->post('/eventos/{id}', [EventoController::class, 'update']);
+$router->post('/eventos/{id}/cancelar', [EventoController::class, 'cancel']);
+$router->post('/eventos/{id}/realizar', [EventoController::class, 'complete']);
+$router->post('/eventos/{id}/desativar', [EventoController::class, 'deactivate']);
+$router->post('/eventos/{id}/ativar', [EventoController::class, 'activate']);
+
+$router->get('/eventos/{id}/convites', [EventoConviteController::class, 'index']);
+$router->get('/eventos/{id}/convites/novo', [EventoConviteController::class, 'create']);
+$router->post('/eventos/{id}/convites', [EventoConviteController::class, 'store']);
+$router->get('/eventos/{id}/convites/{conviteId}/editar', [EventoConviteController::class, 'edit']);
+$router->post('/eventos/{id}/convites/{conviteId}', [EventoConviteController::class, 'update']);
+$router->post('/eventos/{id}/convites/{conviteId}/confirmar', [EventoConviteController::class, 'confirm']);
+$router->post('/eventos/{id}/convites/{conviteId}/recusar', [EventoConviteController::class, 'refuse']);
+$router->post('/eventos/{id}/convites/{conviteId}/presente', [EventoConviteController::class, 'present']);
+$router->post('/eventos/{id}/convites/{conviteId}/ausente', [EventoConviteController::class, 'absent']);
+$router->post('/eventos/{id}/convites/{conviteId}/desativar', [EventoConviteController::class, 'deactivate']);
+$router->post('/eventos/{id}/convites/{conviteId}/ativar', [EventoConviteController::class, 'activate']);
+
+$router->get('/eventos/{id}/orcamento', [EventoOrcamentoController::class, 'index']);
+$router->get('/eventos/{id}/orcamento/novo', [EventoOrcamentoController::class, 'create']);
+$router->post('/eventos/{id}/orcamento', [EventoOrcamentoController::class, 'store']);
+$router->get('/eventos/{id}/orcamento/{orcamentoId}/editar', [EventoOrcamentoController::class, 'edit']);
+$router->post('/eventos/{id}/orcamento/{orcamentoId}', [EventoOrcamentoController::class, 'update']);
+$router->post('/eventos/{id}/orcamento/{orcamentoId}/cancelar', [EventoOrcamentoController::class, 'cancel']);
+$router->post('/eventos/{id}/orcamento/{orcamentoId}/desativar', [EventoOrcamentoController::class, 'deactivate']);
+$router->post('/eventos/{id}/orcamento/{orcamentoId}/ativar', [EventoOrcamentoController::class, 'activate']);
 
 $router->get('/usuarios', [UsuarioController::class, 'index']);
 $router->get('/usuarios/novo', [UsuarioController::class, 'create']);

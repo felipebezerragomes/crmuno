@@ -118,6 +118,38 @@ $role = $user['papel'] ?? '';
                     <span>Aprovado no mes</span>
                     <strong class="metric-card__money"><?= $safe($money($counts['orcamentos_valor_aprovado_mes'] ?? 0)) ?></strong>
                 </a>
+                <a class="metric-card" href="/eventos?status=agendado">
+                    <span>Eventos agendados</span>
+                    <strong><?= $safe($counts['eventos_agendados'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/eventos?status=realizado">
+                    <span>Eventos realizados</span>
+                    <strong><?= $safe($counts['eventos_realizados'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/eventos?status=cancelado">
+                    <span>Eventos cancelados</span>
+                    <strong><?= $safe($counts['eventos_cancelados'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/eventos">
+                    <span>Convites pendentes</span>
+                    <strong><?= $safe($counts['eventos_convites_pendentes'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/eventos">
+                    <span>Convites confirmados</span>
+                    <strong><?= $safe($counts['eventos_convites_confirmados'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/eventos">
+                    <span>Presencas confirmadas</span>
+                    <strong><?= $safe($counts['eventos_presencas_confirmadas'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/eventos">
+                    <span>Custo previsto aberto</span>
+                    <strong class="metric-card__money"><?= $safe($money($counts['eventos_custo_previsto_abertos'] ?? 0)) ?></strong>
+                </a>
+                <a class="metric-card" href="/eventos?status=realizado">
+                    <span>Custo realizado</span>
+                    <strong class="metric-card__money"><?= $safe($money($counts['eventos_custo_realizado_realizados'] ?? 0)) ?></strong>
+                </a>
             </div>
         </div>
     </section>
@@ -195,6 +227,38 @@ $role = $user['papel'] ?? '';
                 <a class="metric-card" href="/orcamentos?status=aprovado">
                     <span>Aprovado no mes</span>
                     <strong class="metric-card__money"><?= $safe($money($counts['orcamentos_valor_aprovado_mes'] ?? 0)) ?></strong>
+                </a>
+                <a class="metric-card" href="/eventos?status=agendado">
+                    <span>Eventos agendados</span>
+                    <strong><?= $safe($counts['eventos_agendados'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/eventos?status=realizado">
+                    <span>Eventos realizados</span>
+                    <strong><?= $safe($counts['eventos_realizados'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/eventos?status=cancelado">
+                    <span>Eventos cancelados</span>
+                    <strong><?= $safe($counts['eventos_cancelados'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/eventos">
+                    <span>Convites pendentes</span>
+                    <strong><?= $safe($counts['eventos_convites_pendentes'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/eventos">
+                    <span>Convites confirmados</span>
+                    <strong><?= $safe($counts['eventos_convites_confirmados'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/eventos">
+                    <span>Presencas confirmadas</span>
+                    <strong><?= $safe($counts['eventos_presencas_confirmadas'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/eventos">
+                    <span>Custo previsto aberto</span>
+                    <strong class="metric-card__money"><?= $safe($money($counts['eventos_custo_previsto_abertos'] ?? 0)) ?></strong>
+                </a>
+                <a class="metric-card" href="/eventos?status=realizado">
+                    <span>Custo realizado</span>
+                    <strong class="metric-card__money"><?= $safe($money($counts['eventos_custo_realizado_realizados'] ?? 0)) ?></strong>
                 </a>
             </div>
         </div>

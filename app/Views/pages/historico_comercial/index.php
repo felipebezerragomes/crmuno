@@ -24,6 +24,19 @@ $eventos = [
     'orcamento_aprovado',
     'orcamento_recusado',
     'orcamento_cancelado',
+    'evento_criado',
+    'evento_atualizado',
+    'evento_cancelado',
+    'evento_realizado',
+    'evento_convite_criado',
+    'evento_convite_atualizado',
+    'evento_convite_confirmado',
+    'evento_convite_recusado',
+    'evento_presenca_confirmada',
+    'evento_ausencia_confirmada',
+    'evento_custo_criado',
+    'evento_custo_atualizado',
+    'evento_custo_cancelado',
     'observacao',
     'sistema',
 ];
@@ -61,6 +74,7 @@ $eventos = [
                     <th>Especificador</th>
                     <th>Negociacao</th>
                     <th>Orcamento</th>
+                    <th>Evento</th>
                     <th>Vendedor</th>
                     <th>Usuario</th>
                 </tr>
@@ -88,12 +102,19 @@ $eventos = [
                                 <?= $safe(null) ?>
                             <?php endif; ?>
                         </td>
+                        <td>
+                            <?php if (($historico['entidade_tipo'] ?? '') === 'evento' && $historico['entidade_id']): ?>
+                                <a href="/eventos/<?= (int) $historico['entidade_id'] ?>"><?= $safe($historico['evento_nome']) ?></a>
+                            <?php else: ?>
+                                <?= $safe(null) ?>
+                            <?php endif; ?>
+                        </td>
                         <td><?= $safe($historico['vendedor_nome']) ?></td>
                         <td><?= $safe($historico['usuario_nome']) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 <?php if (empty($historicos)): ?>
-                    <tr><td colspan="10" class="empty-state">Nenhum historico encontrado.</td></tr>
+                    <tr><td colspan="11" class="empty-state">Nenhum historico encontrado.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>

@@ -13,6 +13,7 @@ use App\Models\Arquiteto;
 use App\Models\Atividade;
 use App\Models\Cliente;
 use App\Models\Escritorio;
+use App\Models\Evento;
 use App\Models\Negociacao;
 use App\Models\Orcamento;
 use App\Models\Reuniao;
@@ -30,6 +31,7 @@ class DashboardController
         $atividades = Scope::isEspecificador() ? null : Atividade::stats($vendedorId);
         $reunioes = Scope::isEspecificador() ? null : Reuniao::stats($vendedorId);
         $orcamentos = Scope::isEspecificador() ? null : Orcamento::stats($vendedorId);
+        $eventos = Scope::isEspecificador() ? null : Evento::stats($vendedorId);
         $tentativasRecentes = Scope::isEspecificador() ? null : TentativaReuniao::countLastSevenDays($vendedorId);
 
         Response::view('pages/dashboard', [
@@ -55,6 +57,14 @@ class DashboardController
                 'orcamentos_recusados' => $orcamentos['recusados'] ?? null,
                 'orcamentos_valor_enviado' => $orcamentos['valor_enviado'] ?? null,
                 'orcamentos_valor_aprovado_mes' => $orcamentos['valor_aprovado_mes'] ?? null,
+                'eventos_agendados' => $eventos['agendados'] ?? null,
+                'eventos_realizados' => $eventos['realizados'] ?? null,
+                'eventos_cancelados' => $eventos['cancelados'] ?? null,
+                'eventos_convites_pendentes' => $eventos['convites_pendentes'] ?? null,
+                'eventos_convites_confirmados' => $eventos['convites_confirmados'] ?? null,
+                'eventos_presencas_confirmadas' => $eventos['presencas_confirmadas'] ?? null,
+                'eventos_custo_previsto_abertos' => $eventos['custo_previsto_abertos'] ?? null,
+                'eventos_custo_realizado_realizados' => $eventos['custo_realizado_realizados'] ?? null,
                 'tentativas_7_dias' => $tentativasRecentes,
             ],
             'diagnostics' => [

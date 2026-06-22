@@ -2,9 +2,9 @@
 
 CRM Muno em PHP 8.2, Apache e MySQL via Docker, sem Laravel, sem Node obrigatorio e sem Composer obrigatorio nesta etapa.
 
-## Etapa 06
+## Etapa 07
 
-Esta etapa cria a base da carteira comercial, funil/negociacoes, acompanhamento comercial e orcamentos:
+Esta etapa amplia a carteira comercial com o modulo interno de eventos, convites e custos:
 
 - CRUD de usuarios, vendedores e especificadores;
 - CRUD de escritorios;
@@ -27,11 +27,17 @@ Esta etapa cria a base da carteira comercial, funil/negociacoes, acompanhamento 
 - criacao de orcamento a partir de negociacao;
 - envio, aprovacao, recusa, cancelamento e duplicacao de orcamento;
 - historico automatico para criacao, edicao, itens e status de orcamento;
+- CRUD de eventos com estados rascunho, agendado, realizado e cancelado;
+- convites de especificadores, escritorios, clientes e contatos avulsos;
+- confirmacao, recusa, presenca e ausencia dos convidados;
+- planejamento e realizacao de custos por categoria;
+- totais de custos materializados e recalculados no evento;
+- historico automatico de eventos, convites, presencas e custos;
 - escopo de acesso por vendedor;
 - menus por permissao;
-- dashboard com contadores simples por papel, indicadores de negociacoes, atividades, reunioes e orcamentos.
+- dashboard com indicadores de negociacoes, atividades, reunioes, orcamentos e eventos.
 
-Ainda nao foram implementados PDF, assinatura, envio real de e-mail, Tiny, RD, GoAff, eventos, Circulo Muno, importacoes avancadas ou integracoes externas.
+Ainda nao foram implementados PDF, assinatura, envio real de e-mail/WhatsApp, Tiny, RD, GoAff, Circulo Muno, confirmacao publica, calendario, importacoes avancadas ou integracoes externas.
 
 ## Subir Localmente
 
@@ -90,6 +96,10 @@ Migrations atuais:
 - `014_create_orcamentos.sql`
 - `015_create_orcamento_itens.sql`
 - `016_update_historico_comercial_add_orcamento_events.sql`
+- `017_create_eventos.sql`
+- `018_create_evento_convites.sql`
+- `019_create_evento_orcamentos.sql`
+- `020_update_historico_comercial_add_evento_events.sql`
 
 Tabelas principais:
 
@@ -107,6 +117,9 @@ Tabelas principais:
 - `produtos`
 - `orcamentos`
 - `orcamento_itens`
+- `eventos`
+- `evento_convites`
+- `evento_orcamentos`
 - `migrations`
 
 ## Rotas
@@ -220,6 +233,38 @@ Orcamentos:
 - `POST /orcamentos/{id}/itens/{itemId}`
 - `POST /orcamentos/{id}/itens/{itemId}/remover`
 
+Eventos:
+
+- `GET /eventos`
+- `GET /eventos/novo`
+- `POST /eventos`
+- `GET /eventos/{id}`
+- `GET /eventos/{id}/editar`
+- `POST /eventos/{id}`
+- `POST /eventos/{id}/cancelar`
+- `POST /eventos/{id}/realizar`
+- `POST /eventos/{id}/desativar`
+- `POST /eventos/{id}/ativar`
+- `GET /eventos/{id}/convites`
+- `GET /eventos/{id}/convites/novo`
+- `POST /eventos/{id}/convites`
+- `GET /eventos/{id}/convites/{conviteId}/editar`
+- `POST /eventos/{id}/convites/{conviteId}`
+- `POST /eventos/{id}/convites/{conviteId}/confirmar`
+- `POST /eventos/{id}/convites/{conviteId}/recusar`
+- `POST /eventos/{id}/convites/{conviteId}/presente`
+- `POST /eventos/{id}/convites/{conviteId}/ausente`
+- `POST /eventos/{id}/convites/{conviteId}/desativar`
+- `POST /eventos/{id}/convites/{conviteId}/ativar`
+- `GET /eventos/{id}/orcamentos`
+- `GET /eventos/{id}/orcamentos/novo`
+- `POST /eventos/{id}/orcamentos`
+- `GET /eventos/{id}/orcamentos/{custoId}/editar`
+- `POST /eventos/{id}/orcamentos/{custoId}`
+- `POST /eventos/{id}/orcamentos/{custoId}/cancelar`
+- `POST /eventos/{id}/orcamentos/{custoId}/desativar`
+- `POST /eventos/{id}/orcamentos/{custoId}/ativar`
+
 Usuarios:
 
 - `GET /usuarios`
@@ -276,7 +321,7 @@ Clientes:
 
 Admin:
 
-- acessa usuarios, vendedores, escritorios, especificadores, clientes, funil, negociacoes, atividades, tentativas, reunioes, produtos, orcamentos e historico;
+- acessa usuarios, vendedores, escritorios, especificadores, clientes, funil, negociacoes, atividades, tentativas, reunioes, produtos, orcamentos, eventos e historico;
 - gerencia etapas do funil;
 - cria, edita, move etapa, ganha, perde, reabre, realiza, cancela, envia, aprova, recusa, duplica, ativa e desativa todos os registros permitidos.
 
@@ -286,14 +331,16 @@ Vendedor:
 - acessa somente negociacoes com `vendedor_id` igual ao seu vinculo;
 - acessa somente atividades, tentativas, reunioes e historico com `vendedor_id` igual ao seu vinculo;
 - acessa somente orcamentos com `vendedor_id` igual ao seu vinculo;
+- acessa somente eventos, convites e custos com `vendedor_id` igual ao seu vinculo;
 - visualiza somente produtos ativos;
-- ao criar escritorio, cliente, negociacao, atividade, tentativa, reuniao ou orcamento, o sistema forca o `vendedor_id` do usuario logado;
+- ao criar registros comerciais ou eventos, o sistema forca o `vendedor_id` do usuario logado;
+- so pode convidar especificadores, escritorios e clientes da propria carteira; convite avulso fica restrito ao admin;
 - nao acessa usuarios nem vendedores.
 
 Especificador:
 
 - acessa apenas dashboard e perfil nesta etapa;
-- nao acessa `/escritorios`, `/clientes`, `/funil`, `/negociacoes`, `/atividades`, `/tentativas-reuniao`, `/reunioes`, `/produtos`, `/orcamentos` nem `/historico-comercial`.
+- nao acessa `/escritorios`, `/clientes`, `/funil`, `/negociacoes`, `/atividades`, `/tentativas-reuniao`, `/reunioes`, `/produtos`, `/orcamentos`, `/eventos` nem `/historico-comercial`.
 
 As permissoes estao em `config/permissions.php`. O escopo por vendedor fica centralizado em `app/Core/Scope.php`.
 
@@ -333,6 +380,16 @@ As permissoes estao em `config/permissions.php`. O escopo por vendedor fica cent
 32. Confirmar que especificador nao acessa `/produtos`.
 33. Confirmar que especificador nao acessa `/orcamentos`.
 34. Confirmar que especificador nao acessa `/historico-comercial`.
+35. Login como admin e criar um evento agendado em `/eventos`.
+36. Adicionar convites de especificador, escritorio, cliente e contato avulso.
+37. Confirmar um convite, recusar outro e registrar presenca/ausencia nos confirmados.
+38. Criar custos previstos e realizados e conferir os totais no evento.
+39. Cancelar um custo e confirmar que ele deixa de compor os totais.
+40. Marcar o evento como realizado e conferir o historico automatico.
+41. Criar eventos para vendedor A e vendedor B.
+42. Login como vendedor A e confirmar que apenas eventos da propria carteira aparecem.
+43. Tentar acessar evento, convite e custo de vendedor B por URL direta e confirmar acesso negado.
+44. Login como especificador e confirmar que `/eventos` nao pode ser acessado.
 
 ## Seguranca
 
@@ -340,6 +397,8 @@ As permissoes estao em `config/permissions.php`. O escopo por vendedor fica cent
 - Senhas usam `password_hash` e `password_verify`.
 - Queries usam PDO prepared statements.
 - Vendedor nao pode usar `vendedor_id` enviado no formulario para assumir carteira de outro vendedor.
+- Escopo de eventos, convites e custos e validado novamente no backend em todas as operacoes.
+- Totais de custos sao calculados no backend; valores enviados pelo navegador nao sao aceitos como totais do evento.
 - Vendedor nao pode criar, editar, mover ou encerrar negociacao fora da propria carteira.
 - Vendedor nao pode criar, editar, realizar ou cancelar atividades/reunioes fora da propria carteira.
 - Vendedor nao pode criar, editar, enviar, aprovar, recusar, cancelar ou duplicar orcamento fora da propria carteira.
