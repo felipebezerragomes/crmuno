@@ -35,6 +35,7 @@ class HistoricoComercialService
             'vendedor_id' => (int) $context['vendedor_id'],
             'usuario_id' => Auth::id(),
             'negociacao_id' => $this->intOrNull($context['negociacao_id'] ?? null),
+            'orcamento_id' => $this->intOrNull($context['orcamento_id'] ?? null),
             'cliente_id' => $this->intOrNull($context['cliente_id'] ?? null),
             'arquiteto_id' => $this->intOrNull($context['arquiteto_id'] ?? null),
             'escritorio_id' => $this->intOrNull($context['escritorio_id'] ?? null),

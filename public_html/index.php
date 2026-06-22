@@ -12,7 +12,10 @@ use App\Controllers\FunilController;
 use App\Controllers\FunilEtapaController;
 use App\Controllers\HistoricoComercialController;
 use App\Controllers\NegociacaoController;
+use App\Controllers\OrcamentoController;
+use App\Controllers\OrcamentoItemController;
 use App\Controllers\PerfilController;
+use App\Controllers\ProdutoController;
 use App\Controllers\ReuniaoController;
 use App\Controllers\TentativaReuniaoController;
 use App\Controllers\UsuarioController;
@@ -101,6 +104,8 @@ $router->get('/negociacoes/{id}/tentativas-reuniao/nova', [TentativaReuniaoContr
 $router->post('/negociacoes/{id}/tentativas-reuniao', [TentativaReuniaoController::class, 'storeFromNegociacao']);
 $router->get('/negociacoes/{id}/reunioes/nova', [ReuniaoController::class, 'createFromNegociacao']);
 $router->post('/negociacoes/{id}/reunioes', [ReuniaoController::class, 'storeFromNegociacao']);
+$router->get('/negociacoes/{id}/orcamentos/novo', [OrcamentoController::class, 'createFromNegociacao']);
+$router->post('/negociacoes/{id}/orcamentos', [OrcamentoController::class, 'storeFromNegociacao']);
 
 $router->get('/atividades', [AtividadeController::class, 'index']);
 $router->get('/atividades/nova', [AtividadeController::class, 'create']);
@@ -132,6 +137,30 @@ $router->post('/reunioes/{id}/desativar', [ReuniaoController::class, 'deactivate
 $router->post('/reunioes/{id}/ativar', [ReuniaoController::class, 'activate']);
 
 $router->get('/historico-comercial', [HistoricoComercialController::class, 'index']);
+
+$router->get('/produtos', [ProdutoController::class, 'index']);
+$router->get('/produtos/novo', [ProdutoController::class, 'create']);
+$router->post('/produtos', [ProdutoController::class, 'store']);
+$router->get('/produtos/{id}/editar', [ProdutoController::class, 'edit']);
+$router->post('/produtos/{id}', [ProdutoController::class, 'update']);
+$router->post('/produtos/{id}/desativar', [ProdutoController::class, 'deactivate']);
+$router->post('/produtos/{id}/ativar', [ProdutoController::class, 'activate']);
+
+$router->get('/orcamentos', [OrcamentoController::class, 'index']);
+$router->get('/orcamentos/novo', [OrcamentoController::class, 'create']);
+$router->post('/orcamentos', [OrcamentoController::class, 'store']);
+$router->get('/orcamentos/{id}', [OrcamentoController::class, 'show']);
+$router->get('/orcamentos/{id}/editar', [OrcamentoController::class, 'edit']);
+$router->post('/orcamentos/{id}', [OrcamentoController::class, 'update']);
+$router->post('/orcamentos/{id}/enviar', [OrcamentoController::class, 'send']);
+$router->post('/orcamentos/{id}/aprovar', [OrcamentoController::class, 'approve']);
+$router->post('/orcamentos/{id}/recusar', [OrcamentoController::class, 'refuse']);
+$router->post('/orcamentos/{id}/cancelar', [OrcamentoController::class, 'cancel']);
+$router->post('/orcamentos/{id}/duplicar', [OrcamentoController::class, 'duplicate']);
+$router->post('/orcamentos/{id}/itens', [OrcamentoItemController::class, 'store']);
+$router->get('/orcamentos/{id}/itens/{itemId}/editar', [OrcamentoItemController::class, 'edit']);
+$router->post('/orcamentos/{id}/itens/{itemId}', [OrcamentoItemController::class, 'update']);
+$router->post('/orcamentos/{id}/itens/{itemId}/remover', [OrcamentoItemController::class, 'remove']);
 
 $router->get('/usuarios', [UsuarioController::class, 'index']);
 $router->get('/usuarios/novo', [UsuarioController::class, 'create']);

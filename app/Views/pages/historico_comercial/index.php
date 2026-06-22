@@ -15,6 +15,15 @@ $eventos = [
     'negociacao_ganha',
     'negociacao_perdida',
     'negociacao_reaberta',
+    'orcamento_criado',
+    'orcamento_atualizado',
+    'orcamento_item_adicionado',
+    'orcamento_item_atualizado',
+    'orcamento_item_removido',
+    'orcamento_enviado',
+    'orcamento_aprovado',
+    'orcamento_recusado',
+    'orcamento_cancelado',
     'observacao',
     'sistema',
 ];
@@ -51,6 +60,7 @@ $eventos = [
                     <th>Cliente</th>
                     <th>Especificador</th>
                     <th>Negociacao</th>
+                    <th>Orcamento</th>
                     <th>Vendedor</th>
                     <th>Usuario</th>
                 </tr>
@@ -71,12 +81,19 @@ $eventos = [
                                 <?= $safe(null) ?>
                             <?php endif; ?>
                         </td>
+                        <td>
+                            <?php if ($historico['orcamento_id']): ?>
+                                <a href="/orcamentos/<?= (int) $historico['orcamento_id'] ?>"><?= $safe($historico['orcamento_numero']) ?></a>
+                            <?php else: ?>
+                                <?= $safe(null) ?>
+                            <?php endif; ?>
+                        </td>
                         <td><?= $safe($historico['vendedor_nome']) ?></td>
                         <td><?= $safe($historico['usuario_nome']) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 <?php if (empty($historicos)): ?>
-                    <tr><td colspan="9" class="empty-state">Nenhum historico encontrado.</td></tr>
+                    <tr><td colspan="10" class="empty-state">Nenhum historico encontrado.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>

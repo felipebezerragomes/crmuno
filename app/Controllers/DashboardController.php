@@ -14,6 +14,7 @@ use App\Models\Atividade;
 use App\Models\Cliente;
 use App\Models\Escritorio;
 use App\Models\Negociacao;
+use App\Models\Orcamento;
 use App\Models\Reuniao;
 use App\Models\TentativaReuniao;
 use App\Models\Vendedor;
@@ -28,6 +29,7 @@ class DashboardController
         $negociacoes = Scope::isEspecificador() ? null : Negociacao::stats($vendedorId);
         $atividades = Scope::isEspecificador() ? null : Atividade::stats($vendedorId);
         $reunioes = Scope::isEspecificador() ? null : Reuniao::stats($vendedorId);
+        $orcamentos = Scope::isEspecificador() ? null : Orcamento::stats($vendedorId);
         $tentativasRecentes = Scope::isEspecificador() ? null : TentativaReuniao::countLastSevenDays($vendedorId);
 
         Response::view('pages/dashboard', [
@@ -47,6 +49,12 @@ class DashboardController
                 'atividades_vencidas' => $atividades['vencidas'] ?? null,
                 'reunioes_agendadas' => $reunioes['agendadas'] ?? null,
                 'reunioes_realizadas' => $reunioes['realizadas'] ?? null,
+                'orcamentos_rascunhos' => $orcamentos['rascunhos'] ?? null,
+                'orcamentos_enviados' => $orcamentos['enviados'] ?? null,
+                'orcamentos_aprovados' => $orcamentos['aprovados'] ?? null,
+                'orcamentos_recusados' => $orcamentos['recusados'] ?? null,
+                'orcamentos_valor_enviado' => $orcamentos['valor_enviado'] ?? null,
+                'orcamentos_valor_aprovado_mes' => $orcamentos['valor_aprovado_mes'] ?? null,
                 'tentativas_7_dias' => $tentativasRecentes,
             ],
             'diagnostics' => [

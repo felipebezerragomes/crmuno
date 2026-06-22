@@ -16,6 +16,7 @@ use App\Models\Cliente;
 use App\Models\Escritorio;
 use App\Models\FunilEtapa;
 use App\Models\HistoricoComercial;
+use App\Models\Orcamento;
 use App\Models\Reuniao;
 use App\Models\TentativaReuniao;
 use App\Models\Vendedor;
@@ -92,6 +93,7 @@ class NegociacaoController
             'atividades' => Atividade::byNegociacao((int) $record['id']),
             'tentativas' => TentativaReuniao::byNegociacao((int) $record['id']),
             'reunioes' => Reuniao::byNegociacao((int) $record['id']),
+            'orcamentos' => Orcamento::byNegociacao((int) $record['id']),
             'historicos' => HistoricoComercial::byNegociacao((int) $record['id']),
             'canUpdate' => Permission::can('negociacoes.update') || Permission::can('negociacoes.update_own'),
             'canChangeStage' => Permission::can('negociacoes.change_stage') || Permission::can('negociacoes.change_stage_own'),
@@ -104,6 +106,7 @@ class NegociacaoController
             'canCreateReuniao' => Permission::can('reunioes.create') || Permission::can('reunioes.create_own'),
             'canCompleteReuniao' => Permission::can('reunioes.complete') || Permission::can('reunioes.complete_own'),
             'canCancelReuniao' => Permission::can('reunioes.cancel') || Permission::can('reunioes.cancel_own'),
+            'canCreateOrcamento' => Permission::can('orcamentos.create') || Permission::can('orcamentos.create_own'),
         ]);
     }
 

@@ -94,6 +94,30 @@ $role = $user['papel'] ?? '';
                     <span>Tentativas 7 dias</span>
                     <strong><?= $safe($counts['tentativas_7_dias'] ?? 0) ?></strong>
                 </a>
+                <a class="metric-card" href="/orcamentos?status=rascunho">
+                    <span>Orcamentos rascunho</span>
+                    <strong><?= $safe($counts['orcamentos_rascunhos'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/orcamentos?status=enviado">
+                    <span>Orcamentos enviados</span>
+                    <strong><?= $safe($counts['orcamentos_enviados'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/orcamentos?status=aprovado">
+                    <span>Orcamentos aprovados</span>
+                    <strong><?= $safe($counts['orcamentos_aprovados'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/orcamentos?status=recusado">
+                    <span>Orcamentos recusados</span>
+                    <strong><?= $safe($counts['orcamentos_recusados'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/orcamentos?status=enviado">
+                    <span>Valor enviado</span>
+                    <strong class="metric-card__money"><?= $safe($money($counts['orcamentos_valor_enviado'] ?? 0)) ?></strong>
+                </a>
+                <a class="metric-card" href="/orcamentos?status=aprovado">
+                    <span>Aprovado no mes</span>
+                    <strong class="metric-card__money"><?= $safe($money($counts['orcamentos_valor_aprovado_mes'] ?? 0)) ?></strong>
+                </a>
             </div>
         </div>
     </section>
@@ -151,6 +175,26 @@ $role = $user['papel'] ?? '';
                 <a class="metric-card" href="/tentativas-reuniao">
                     <span>Tentativas 7 dias</span>
                     <strong><?= $safe($counts['tentativas_7_dias'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/orcamentos?status=rascunho">
+                    <span>Orcamentos rascunho</span>
+                    <strong><?= $safe($counts['orcamentos_rascunhos'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/orcamentos?status=enviado">
+                    <span>Orcamentos enviados</span>
+                    <strong><?= $safe($counts['orcamentos_enviados'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/orcamentos?status=aprovado">
+                    <span>Orcamentos aprovados</span>
+                    <strong><?= $safe($counts['orcamentos_aprovados'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/orcamentos?status=enviado">
+                    <span>Valor enviado</span>
+                    <strong class="metric-card__money"><?= $safe($money($counts['orcamentos_valor_enviado'] ?? 0)) ?></strong>
+                </a>
+                <a class="metric-card" href="/orcamentos?status=aprovado">
+                    <span>Aprovado no mes</span>
+                    <strong class="metric-card__money"><?= $safe($money($counts['orcamentos_valor_aprovado_mes'] ?? 0)) ?></strong>
                 </a>
             </div>
         </div>

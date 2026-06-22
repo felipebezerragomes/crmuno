@@ -19,7 +19,7 @@ class HistoricoComercial
         }
 
         if (($filters['q'] ?? '') !== '') {
-            $sql .= ' AND (h.titulo LIKE :search OR h.descricao LIKE :search OR c.nome LIKE :search OR n.titulo LIKE :search)';
+            $sql .= ' AND (h.titulo LIKE :search OR h.descricao LIKE :search OR c.nome LIKE :search OR n.titulo LIKE :search OR o.numero LIKE :search OR o.titulo LIKE :search)';
             $params['search'] = '%' . $filters['q'] . '%';
         }
 
@@ -46,20 +46,31 @@ class HistoricoComercial
         return $statement->fetchAll();
     }
 
+    public static function byOrcamento(int $orcamentoId): array
+    {
+        $statement = Database::connection()->prepare(
+            self::baseSelect() . ' WHERE h.orcamento_id = :orcamento_id ORDER BY h.criado_em DESC, h.id DESC'
+        );
+        $statement->execute(['orcamento_id' => $orcamentoId]);
+
+        return $statement->fetchAll();
+    }
+
     public static function create(array $data): int
     {
         $statement = Database::connection()->prepare(
             'INSERT INTO historico_comercial
-                (vendedor_id, usuario_id, negociacao_id, cliente_id, arquiteto_id, escritorio_id,
+                (vendedor_id, usuario_id, negociacao_id, orcamento_id, cliente_id, arquiteto_id, escritorio_id,
                  entidade_tipo, entidade_id, tipo_evento, titulo, descricao, dados_antes, dados_depois)
              VALUES
-                (:vendedor_id, :usuario_id, :negociacao_id, :cliente_id, :arquiteto_id, :escritorio_id,
+                (:vendedor_id, :usuario_id, :negociacao_id, :orcamento_id, :cliente_id, :arquiteto_id, :escritorio_id,
                  :entidade_tipo, :entidade_id, :tipo_evento, :titulo, :descricao, :dados_antes, :dados_depois)'
         );
         $statement->execute([
             'vendedor_id' => $data['vendedor_id'],
             'usuario_id' => $data['usuario_id'],
             'negociacao_id' => $data['negociacao_id'],
+            'orcamento_id' => $data['orcamento_id'],
             'cliente_id' => $data['cliente_id'],
             'arquiteto_id' => $data['arquiteto_id'],
             'escritorio_id' => $data['escritorio_id'],
@@ -80,6 +91,8 @@ class HistoricoComercial
         return 'SELECT h.*,
                        v.nome AS vendedor_nome,
                        n.titulo AS negociacao_titulo,
+                       o.numero AS orcamento_numero,
+                       o.titulo AS orcamento_titulo,
                        c.nome AS cliente_nome,
                        ar.nome AS arquiteto_nome,
                        e.nome AS escritorio_nome,
@@ -87,6 +100,7 @@ class HistoricoComercial
                 FROM historico_comercial h
                 INNER JOIN vendedores v ON v.id = h.vendedor_id
                 LEFT JOIN negociacoes n ON n.id = h.negociacao_id
+                LEFT JOIN orcamentos o ON o.id = h.orcamento_id
                 LEFT JOIN clientes c ON c.id = h.cliente_id
                 LEFT JOIN arquitetos ar ON ar.id = h.arquiteto_id
                 LEFT JOIN escritorios e ON e.id = h.escritorio_id

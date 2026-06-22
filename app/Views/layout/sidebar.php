@@ -25,6 +25,8 @@ $menu = [
     ['/atividades', 'Atividades', Permission::can('atividades.view_all') || Permission::can('atividades.view_own')],
     ['/tentativas-reuniao', 'Tentativas de Reuniao', Permission::can('tentativas.view_all') || Permission::can('tentativas.view_own')],
     ['/reunioes', 'Reunioes', Permission::can('reunioes.view_all') || Permission::can('reunioes.view_own')],
+    ['/orcamentos', 'Orcamentos', Permission::can('orcamentos.view_all') || Permission::can('orcamentos.view_own')],
+    ['/produtos', 'Produtos', Permission::can('produtos.view_all') || Permission::can('produtos.view_active')],
     ['/historico-comercial', 'Historico Comercial', Permission::can('historico.view_all') || Permission::can('historico.view_own')],
     ['/perfil', 'Perfil', Permission::can('perfil.view_own')],
 ];

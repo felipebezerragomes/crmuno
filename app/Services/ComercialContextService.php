@@ -13,7 +13,7 @@ use App\Models\Vendedor;
 
 class ComercialContextService
 {
-    private const ENTIDADES = ['negociacao', 'cliente', 'arquiteto', 'escritorio', 'outro'];
+    private const ENTIDADES = ['negociacao', 'orcamento', 'cliente', 'arquiteto', 'escritorio', 'outro'];
 
     public function options(): array
     {

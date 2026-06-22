@@ -284,6 +284,48 @@ $atividadesRealizadas = array_values(array_filter($atividades ?? [], static fn (
 
 <section class="panel">
     <div class="panel__header">
+        <h2 class="panel__title">Orcamentos</h2>
+        <?php if ($canCreateOrcamento): ?>
+            <a class="button button--small" href="/negociacoes/<?= (int) $negociacao['id'] ?>/orcamentos/novo">Novo orcamento</a>
+        <?php endif; ?>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Numero</th>
+                    <th>Titulo</th>
+                    <th>Data</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                    <th>Acoes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($orcamentos as $orcamento): ?>
+                    <tr>
+                        <td><a href="/orcamentos/<?= (int) $orcamento['id'] ?>"><?= $safe($orcamento['numero']) ?></a></td>
+                        <td><?= $safe($orcamento['titulo']) ?></td>
+                        <td><?= $safe($orcamento['data_orcamento']) ?></td>
+                        <td>
+                            <span class="badge <?= $orcamento['status'] === 'aprovado' ? 'badge--success' : (in_array($orcamento['status'], ['recusado', 'cancelado'], true) ? 'badge--danger' : '') ?>">
+                                <?= $safe($orcamento['status']) ?>
+                            </span>
+                        </td>
+                        <td><?= $safe($money($orcamento['total'] ?? 0)) ?></td>
+                        <td><a class="button button--small button--muted" href="/orcamentos/<?= (int) $orcamento['id'] ?>">Abrir</a></td>
+                    </tr>
+                <?php endforeach; ?>
+                <?php if (empty($orcamentos)): ?>
+                    <tr><td colspan="6" class="empty-state">Nenhum orcamento registrado.</td></tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel__header">
         <h2 class="panel__title">Historico comercial</h2>
     </div>
     <div class="table-wrap">
