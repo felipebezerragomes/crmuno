@@ -54,6 +54,11 @@ services:
       - ./database/migrations/018_create_evento_convites.sql:/docker-entrypoint-initdb.d/018_create_evento_convites.sql:ro
       - ./database/migrations/019_create_evento_orcamentos.sql:/docker-entrypoint-initdb.d/019_create_evento_orcamentos.sql:ro
       - ./database/migrations/020_update_historico_comercial_add_evento_events.sql:/docker-entrypoint-initdb.d/020_update_historico_comercial_add_evento_events.sql:ro
+      - ./database/migrations/021_create_circulo_categorias.sql:/docker-entrypoint-initdb.d/021_create_circulo_categorias.sql:ro
+      - ./database/migrations/022_create_circulo_regras.sql:/docker-entrypoint-initdb.d/022_create_circulo_regras.sql:ro
+      - ./database/migrations/023_create_circulo_lancamentos.sql:/docker-entrypoint-initdb.d/023_create_circulo_lancamentos.sql:ro
+      - ./database/migrations/024_create_circulo_resumos.sql:/docker-entrypoint-initdb.d/024_create_circulo_resumos.sql:ro
+      - ./database/migrations/025_update_historico_comercial_add_circulo_events.sql:/docker-entrypoint-initdb.d/025_update_historico_comercial_add_circulo_events.sql:ro
       - ./database/seeds/admin_user.sql:/docker-entrypoint-initdb.d/010_admin_user.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]

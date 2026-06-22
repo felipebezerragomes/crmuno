@@ -16,11 +16,13 @@ class ReuniaoService
 
     private ComercialContextService $context;
     private HistoricoComercialService $history;
+    private CirculoLancamentoService $circulo;
 
     public function __construct()
     {
         $this->context = new ComercialContextService();
         $this->history = new HistoricoComercialService();
+        $this->circulo = new CirculoLancamentoService();
     }
 
     public function all(array $filters = []): array
@@ -101,6 +103,18 @@ class ReuniaoService
         );
         $after = Reuniao::find($id) ?? $record;
         $this->history->record('reuniao_realizada', 'Reuniao realizada', $record['titulo'] ?? null, $after, $record, $after);
+
+        if (!empty($after['arquiteto_id'])) {
+            $this->circulo->awardAutomatic(
+                'reuniao_realizada',
+                'arquiteto',
+                (int) $after['arquiteto_id'],
+                'reuniao',
+                $id,
+                null,
+                'Reuniao realizada: ' . (string) ($after['titulo'] ?? ('#' . $id))
+            );
+        }
 
         return ['ok' => true, 'errors' => []];
     }

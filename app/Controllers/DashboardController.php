@@ -12,6 +12,8 @@ use App\Core\Scope;
 use App\Models\Arquiteto;
 use App\Models\Atividade;
 use App\Models\Cliente;
+use App\Models\CirculoLancamento;
+use App\Models\CirculoResumo;
 use App\Models\Escritorio;
 use App\Models\Evento;
 use App\Models\Negociacao;
@@ -32,6 +34,9 @@ class DashboardController
         $reunioes = Scope::isEspecificador() ? null : Reuniao::stats($vendedorId);
         $orcamentos = Scope::isEspecificador() ? null : Orcamento::stats($vendedorId);
         $eventos = Scope::isEspecificador() ? null : Evento::stats($vendedorId);
+        $circulo = Scope::isEspecificador() ? null : CirculoResumo::stats($vendedorId);
+        $circuloTopArquitetos = Scope::isEspecificador() ? [] : CirculoResumo::ranking('arquiteto', $vendedorId, 1);
+        $circuloTopEscritorios = Scope::isEspecificador() ? [] : CirculoResumo::ranking('escritorio', $vendedorId, 1);
         $tentativasRecentes = Scope::isEspecificador() ? null : TentativaReuniao::countLastSevenDays($vendedorId);
 
         Response::view('pages/dashboard', [
@@ -65,6 +70,11 @@ class DashboardController
                 'eventos_presencas_confirmadas' => $eventos['presencas_confirmadas'] ?? null,
                 'eventos_custo_previsto_abertos' => $eventos['custo_previsto_abertos'] ?? null,
                 'eventos_custo_realizado_realizados' => $eventos['custo_realizado_realizados'] ?? null,
+                'circulo_participantes' => $circulo['participantes'] ?? null,
+                'circulo_pontos_validos' => $circulo['pontos_validos'] ?? null,
+                'circulo_lancamentos_mes' => Scope::isEspecificador() ? null : CirculoLancamento::launchesThisMonth($vendedorId),
+                'circulo_top_arquiteto' => $circuloTopArquitetos[0]['entidade_nome'] ?? null,
+                'circulo_top_escritorio' => $circuloTopEscritorios[0]['entidade_nome'] ?? null,
                 'tentativas_7_dias' => $tentativasRecentes,
             ],
             'diagnostics' => [

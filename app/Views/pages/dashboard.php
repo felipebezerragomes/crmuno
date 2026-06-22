@@ -150,6 +150,26 @@ $role = $user['papel'] ?? '';
                     <span>Custo realizado</span>
                     <strong class="metric-card__money"><?= $safe($money($counts['eventos_custo_realizado_realizados'] ?? 0)) ?></strong>
                 </a>
+                <a class="metric-card" href="/circulo">
+                    <span>Participantes com pontos</span>
+                    <strong><?= $safe($counts['circulo_participantes'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/circulo/ranking">
+                    <span>Pontos validos</span>
+                    <strong><?= $safe($counts['circulo_pontos_validos'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/circulo/lancamentos">
+                    <span>Lancamentos no mes</span>
+                    <strong><?= $safe($counts['circulo_lancamentos_mes'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/circulo/ranking/arquitetos">
+                    <span>Top especificador</span>
+                    <strong><?= $safe($counts['circulo_top_arquiteto'] ?? '-') ?></strong>
+                </a>
+                <a class="metric-card" href="/circulo/ranking/escritorios">
+                    <span>Top escritorio</span>
+                    <strong><?= $safe($counts['circulo_top_escritorio'] ?? '-') ?></strong>
+                </a>
             </div>
         </div>
     </section>
@@ -259,6 +279,26 @@ $role = $user['papel'] ?? '';
                 <a class="metric-card" href="/eventos?status=realizado">
                     <span>Custo realizado</span>
                     <strong class="metric-card__money"><?= $safe($money($counts['eventos_custo_realizado_realizados'] ?? 0)) ?></strong>
+                </a>
+                <a class="metric-card" href="/circulo">
+                    <span>Participantes com pontos</span>
+                    <strong><?= $safe($counts['circulo_participantes'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/circulo/ranking">
+                    <span>Pontos validos</span>
+                    <strong><?= $safe($counts['circulo_pontos_validos'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/circulo/lancamentos">
+                    <span>Lancamentos no mes</span>
+                    <strong><?= $safe($counts['circulo_lancamentos_mes'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/circulo/ranking/arquitetos">
+                    <span>Top especificador</span>
+                    <strong><?= $safe($counts['circulo_top_arquiteto'] ?? '-') ?></strong>
+                </a>
+                <a class="metric-card" href="/circulo/ranking/escritorios">
+                    <span>Top escritorio</span>
+                    <strong><?= $safe($counts['circulo_top_escritorio'] ?? '-') ?></strong>
                 </a>
             </div>
         </div>

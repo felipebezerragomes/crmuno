@@ -18,10 +18,12 @@ class EventoConviteService
     private const STATUS_EDITAVEIS = ['pendente', 'convidado'];
 
     private EventoService $eventos;
+    private CirculoLancamentoService $circulo;
 
     public function __construct()
     {
         $this->eventos = new EventoService();
+        $this->circulo = new CirculoLancamentoService();
     }
 
     public function eventForCurrentUser(int $eventoId): ?array
@@ -243,6 +245,30 @@ class EventoConviteService
             $record,
             $after
         );
+
+        if ($presence === 'presente' && !empty($record['arquiteto_id'])) {
+            $this->circulo->awardAutomatic(
+                'evento_presenca',
+                'arquiteto',
+                (int) $record['arquiteto_id'],
+                'evento_convite',
+                $id,
+                null,
+                'Presenca no evento ' . (string) ($evento['nome'] ?? ('#' . $eventoId))
+            );
+            $architect = Arquiteto::find((int) $record['arquiteto_id']);
+            if (!empty($architect['escritorio_id'])) {
+                $this->circulo->awardAutomatic(
+                    'evento_presenca',
+                    'escritorio',
+                    (int) $architect['escritorio_id'],
+                    'evento_convite',
+                    $id,
+                    null,
+                    'Presenca de especificador no evento ' . (string) ($evento['nome'] ?? ('#' . $eventoId))
+                );
+            }
+        }
 
         return ['ok' => true, 'errors' => []];
     }

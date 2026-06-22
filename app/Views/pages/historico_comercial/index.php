@@ -37,6 +37,11 @@ $eventos = [
     'evento_custo_criado',
     'evento_custo_atualizado',
     'evento_custo_cancelado',
+    'circulo_lancamento_manual',
+    'circulo_lancamento_automatico',
+    'circulo_lancamento_estornado',
+    'circulo_resumo_recalculado',
+    'circulo_categoria_alterada',
     'observacao',
     'sistema',
 ];

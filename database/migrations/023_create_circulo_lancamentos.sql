@@ -1,0 +1,42 @@
+CREATE TABLE IF NOT EXISTS circulo_lancamentos (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    vendedor_id BIGINT UNSIGNED NOT NULL,
+    entidade_tipo ENUM('arquiteto', 'escritorio') NOT NULL,
+    entidade_id BIGINT UNSIGNED NOT NULL,
+    regra_id BIGINT UNSIGNED NULL,
+    tipo ENUM('credito', 'debito', 'ajuste', 'estorno', 'expiracao') NOT NULL,
+    origem ENUM('manual', 'evento_presenca', 'reuniao_realizada', 'orcamento_aprovado', 'negociacao_ganha', 'ajuste') NOT NULL,
+    origem_tipo VARCHAR(60) NULL,
+    origem_id BIGINT UNSIGNED NULL,
+    descricao VARCHAR(255) NOT NULL,
+    observacoes TEXT NULL,
+    pontos INT NOT NULL,
+    valor_base DECIMAL(15,2) NULL,
+    percentual_aplicado DECIMAL(8,4) NULL,
+    data_lancamento DATETIME NOT NULL,
+    vence_em DATE NULL,
+    estornado TINYINT(1) NOT NULL DEFAULT 0,
+    estornado_por BIGINT UNSIGNED NULL,
+    estornado_em DATETIME NULL,
+    motivo_estorno TEXT NULL,
+    criado_por BIGINT UNSIGNED NULL,
+    ativo TINYINT(1) NOT NULL DEFAULT 1,
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    deletado_em DATETIME NULL,
+    KEY circulo_lancamentos_vendedor_index (vendedor_id),
+    KEY circulo_lancamentos_entidade_index (entidade_tipo, entidade_id),
+    KEY circulo_lancamentos_regra_index (regra_id),
+    KEY circulo_lancamentos_origem_index (origem_tipo, origem_id),
+    KEY circulo_lancamentos_data_index (data_lancamento),
+    KEY circulo_lancamentos_vence_index (vence_em),
+    KEY circulo_lancamentos_ativo_index (ativo),
+    CONSTRAINT circulo_lancamentos_vendedor_foreign
+        FOREIGN KEY (vendedor_id) REFERENCES vendedores(id) ON DELETE RESTRICT,
+    CONSTRAINT circulo_lancamentos_regra_foreign
+        FOREIGN KEY (regra_id) REFERENCES circulo_regras(id) ON DELETE SET NULL,
+    CONSTRAINT circulo_lancamentos_estornado_por_foreign
+        FOREIGN KEY (estornado_por) REFERENCES usuarios(id) ON DELETE SET NULL,
+    CONSTRAINT circulo_lancamentos_criado_por_foreign
+        FOREIGN KEY (criado_por) REFERENCES usuarios(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

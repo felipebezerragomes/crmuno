@@ -2,9 +2,9 @@
 
 CRM Muno em PHP 8.2, Apache e MySQL via Docker, sem Laravel, sem Node obrigatorio e sem Composer obrigatorio nesta etapa.
 
-## Etapa 07
+## Etapa 08
 
-Esta etapa amplia a carteira comercial com o modulo interno de eventos, convites e custos:
+Esta etapa amplia a carteira comercial com o modulo interno do Circulo Muno:
 
 - CRUD de usuarios, vendedores e especificadores;
 - CRUD de escritorios;
@@ -33,11 +33,20 @@ Esta etapa amplia a carteira comercial com o modulo interno de eventos, convites
 - planejamento e realizacao de custos por categoria;
 - totais de custos materializados e recalculados no evento;
 - historico automatico de eventos, convites, presencas e custos;
+- categorias Bronze, Prata, Ouro e Diamante;
+- regras configuraveis de pontuacao fixa ou percentual;
+- ledger append-only de creditos, debitos, ajustes, estornos e expiracoes;
+- extratos e rankings de especificadores e escritorios;
+- resumos materializados e totalmente recalculaveis;
+- lancamentos manuais e estornos restritos ao admin;
+- pontuacao automatica por presenca em evento, reuniao realizada e orcamento aprovado;
+- validade e expiracao de pontos;
+- historico automatico dos lancamentos do Circulo;
 - escopo de acesso por vendedor;
 - menus por permissao;
 - dashboard com indicadores de negociacoes, atividades, reunioes, orcamentos e eventos.
 
-Ainda nao foram implementados PDF, assinatura, envio real de e-mail/WhatsApp, Tiny, RD, GoAff, Circulo Muno, confirmacao publica, calendario, importacoes avancadas ou integracoes externas.
+Ainda nao foram implementados Portal do Especificador, resgate/catalogo de premios, campanhas avancadas, PDF, assinatura, envio real de e-mail/WhatsApp, Tiny, RD, GoAff, confirmacao publica, calendario, importacoes avancadas ou integracoes externas.
 
 ## Subir Localmente
 
@@ -100,6 +109,11 @@ Migrations atuais:
 - `018_create_evento_convites.sql`
 - `019_create_evento_orcamentos.sql`
 - `020_update_historico_comercial_add_evento_events.sql`
+- `021_create_circulo_categorias.sql`
+- `022_create_circulo_regras.sql`
+- `023_create_circulo_lancamentos.sql`
+- `024_create_circulo_resumos.sql`
+- `025_update_historico_comercial_add_circulo_events.sql`
 
 Tabelas principais:
 
@@ -120,6 +134,10 @@ Tabelas principais:
 - `eventos`
 - `evento_convites`
 - `evento_orcamentos`
+- `circulo_categorias`
+- `circulo_regras`
+- `circulo_lancamentos`
+- `circulo_resumos`
 - `migrations`
 
 ## Rotas
@@ -265,6 +283,36 @@ Eventos:
 - `POST /eventos/{id}/orcamentos/{custoId}/desativar`
 - `POST /eventos/{id}/orcamentos/{custoId}/ativar`
 
+Circulo Muno:
+
+- `GET /circulo`
+- `GET /circulo/ranking`
+- `GET /circulo/ranking/arquitetos`
+- `GET /circulo/ranking/escritorios`
+- `GET /circulo/arquitetos/{id}`
+- `GET /circulo/escritorios/{id}`
+- `GET /circulo/lancamentos`
+- `GET /circulo/lancamentos/novo`
+- `POST /circulo/lancamentos`
+- `POST /circulo/lancamentos/{id}/estornar`
+- `GET /circulo/regras`
+- `GET /circulo/regras/nova`
+- `POST /circulo/regras`
+- `GET /circulo/regras/{id}/editar`
+- `POST /circulo/regras/{id}`
+- `POST /circulo/regras/{id}/desativar`
+- `POST /circulo/regras/{id}/ativar`
+- `GET /circulo/categorias`
+- `GET /circulo/categorias/nova`
+- `POST /circulo/categorias`
+- `GET /circulo/categorias/{id}/editar`
+- `POST /circulo/categorias/{id}`
+- `POST /circulo/categorias/{id}/desativar`
+- `POST /circulo/categorias/{id}/ativar`
+- `POST /circulo/recalcular`
+- `POST /circulo/arquitetos/{id}/recalcular`
+- `POST /circulo/escritorios/{id}/recalcular`
+
 Usuarios:
 
 - `GET /usuarios`
@@ -321,7 +369,8 @@ Clientes:
 
 Admin:
 
-- acessa usuarios, vendedores, escritorios, especificadores, clientes, funil, negociacoes, atividades, tentativas, reunioes, produtos, orcamentos, eventos e historico;
+- acessa usuarios, vendedores, escritorios, especificadores, clientes, funil, negociacoes, atividades, tentativas, reunioes, produtos, orcamentos, eventos, Circulo Muno e historico;
+- gerencia categorias e regras, cria lancamentos manuais, estorna e recalcula resumos;
 - gerencia etapas do funil;
 - cria, edita, move etapa, ganha, perde, reabre, realiza, cancela, envia, aprova, recusa, duplica, ativa e desativa todos os registros permitidos.
 
@@ -332,6 +381,8 @@ Vendedor:
 - acessa somente atividades, tentativas, reunioes e historico com `vendedor_id` igual ao seu vinculo;
 - acessa somente orcamentos com `vendedor_id` igual ao seu vinculo;
 - acessa somente eventos, convites e custos com `vendedor_id` igual ao seu vinculo;
+- consulta dashboard, rankings, extratos e lancamentos do Circulo somente da propria carteira;
+- nao gerencia regras/categorias, nao cria lancamento manual e nao recalcula globalmente;
 - visualiza somente produtos ativos;
 - ao criar registros comerciais ou eventos, o sistema forca o `vendedor_id` do usuario logado;
 - so pode convidar especificadores, escritorios e clientes da propria carteira; convite avulso fica restrito ao admin;
@@ -340,7 +391,19 @@ Vendedor:
 Especificador:
 
 - acessa apenas dashboard e perfil nesta etapa;
-- nao acessa `/escritorios`, `/clientes`, `/funil`, `/negociacoes`, `/atividades`, `/tentativas-reuniao`, `/reunioes`, `/produtos`, `/orcamentos`, `/eventos` nem `/historico-comercial`.
+- nao acessa `/escritorios`, `/clientes`, `/funil`, `/negociacoes`, `/atividades`, `/tentativas-reuniao`, `/reunioes`, `/produtos`, `/orcamentos`, `/eventos`, `/circulo` nem `/historico-comercial`.
+
+## Regras De Pontuacao
+
+- `circulo_lancamentos` e a fonte da verdade; `circulo_resumos` e apenas uma projecao recalculavel.
+- Creditos e ajustes positivos somam; debitos e ajustes negativos reduzem os pontos validos.
+- Lancamentos vencidos deixam de compor os pontos validos e entram em pontos expirados.
+- Lancamentos estornados deixam de compor o saldo e recebem um registro adicional do tipo `estorno`.
+- A categoria e escolhida pela faixa ativa que contem os pontos validos.
+- Presenca em evento gera 50 pontos, reuniao realizada gera 25 e orcamento aprovado gera 1% do total, conforme os seeds iniciais.
+- A pontuacao percentual e arredondada para inteiro com `PHP_ROUND_HALF_UP`.
+- A chave logica `regra + entidade + origem_tipo + origem_id` evita duplicidade automatica.
+- Cancelamentos posteriores de evento, reuniao ou orcamento exigem estorno manual nesta etapa.
 
 As permissoes estao em `config/permissions.php`. O escopo por vendedor fica centralizado em `app/Core/Scope.php`.
 
@@ -390,6 +453,26 @@ As permissoes estao em `config/permissions.php`. O escopo por vendedor fica cent
 42. Login como vendedor A e confirmar que apenas eventos da propria carteira aparecem.
 43. Tentar acessar evento, convite e custo de vendedor B por URL direta e confirmar acesso negado.
 44. Login como especificador e confirmar que `/eventos` nao pode ser acessado.
+45. Login como admin e acessar `/circulo/categorias`; confirmar Bronze, Prata, Ouro e Diamante.
+46. Acessar `/circulo/regras`; confirmar as quatro regras iniciais.
+47. Criar escritorio e especificador para os vendedores A e B.
+48. Criar credito manual para o especificador A em `/circulo/lancamentos/novo`.
+49. Conferir o credito no extrato e no ranking de especificadores.
+50. Estornar o credito informando o motivo e confirmar a retirada do saldo valido.
+51. Criar evento do vendedor A, convidar o especificador A, confirmar o convite e marcar presente.
+52. Confirmar um unico credito automatico de 50 pontos com origem `evento_presenca`.
+53. Repetir a marcacao de presenca e confirmar que o credito nao foi duplicado.
+54. Criar reuniao do especificador A e marcar realizada.
+55. Confirmar um unico credito automatico de 25 pontos com origem `reuniao_realizada`.
+56. Criar orcamento do especificador A, enviar e aprovar.
+57. Confirmar credito automatico de 1% do total com origem `orcamento_aprovado`.
+58. Recalcular o resumo do especificador e confirmar a categoria correspondente.
+59. Criar credito manual para o escritorio A e conferir ranking e extrato de escritorios.
+60. Login como vendedor A e confirmar que o ranking mostra somente sua carteira.
+61. Confirmar acesso ao extrato do especificador A.
+62. Tentar abrir o extrato do especificador/escritorio B por URL direta e confirmar bloqueio.
+63. Tentar acessar `/circulo/regras`, `/circulo/categorias` e `/circulo/lancamentos/novo` como vendedor e confirmar bloqueio.
+64. Login como especificador e confirmar que `/circulo` redireciona para o dashboard.
 
 ## Seguranca
 
@@ -399,6 +482,10 @@ As permissoes estao em `config/permissions.php`. O escopo por vendedor fica cent
 - Vendedor nao pode usar `vendedor_id` enviado no formulario para assumir carteira de outro vendedor.
 - Escopo de eventos, convites e custos e validado novamente no backend em todas as operacoes.
 - Totais de custos sao calculados no backend; valores enviados pelo navegador nao sao aceitos como totais do evento.
+- Lancamentos do Circulo derivam o `vendedor_id` do participante selecionado.
+- Vendedor nao cria lancamentos manuais, nao estorna, nao gerencia regras/categorias e nao recalcula globalmente.
+- Extratos e rankings do Circulo aplicam escopo novamente no backend.
+- Lancamentos existentes nao sao editados; correcoes usam estorno ou novo ajuste.
 - Vendedor nao pode criar, editar, mover ou encerrar negociacao fora da propria carteira.
 - Vendedor nao pode criar, editar, realizar ou cancelar atividades/reunioes fora da propria carteira.
 - Vendedor nao pode criar, editar, enviar, aprovar, recusar, cancelar ou duplicar orcamento fora da propria carteira.

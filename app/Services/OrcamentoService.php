@@ -19,11 +19,13 @@ class OrcamentoService
 
     private ComercialContextService $context;
     private HistoricoComercialService $history;
+    private CirculoLancamentoService $circulo;
 
     public function __construct()
     {
         $this->context = new ComercialContextService();
         $this->history = new HistoricoComercialService();
+        $this->circulo = new CirculoLancamentoService();
     }
 
     public function all(array $filters = []): array
@@ -95,7 +97,23 @@ class OrcamentoService
 
     public function approve(int $id): array
     {
-        return $this->statusTransition($id, 'aprovado', ['enviado'], 'orcamento_aprovado', 'Orcamento aprovado');
+        $result = $this->statusTransition($id, 'aprovado', ['enviado'], 'orcamento_aprovado', 'Orcamento aprovado');
+        if ($result['ok']) {
+            $record = Orcamento::find($id);
+            if ($record && !empty($record['arquiteto_id'])) {
+                $this->circulo->awardAutomatic(
+                    'orcamento_aprovado',
+                    'arquiteto',
+                    (int) $record['arquiteto_id'],
+                    'orcamento',
+                    $id,
+                    (float) $record['total'],
+                    'Orcamento aprovado: ' . (string) ($record['numero'] ?? ('#' . $id))
+                );
+            }
+        }
+
+        return $result;
     }
 
     public function refuse(int $id, ?string $motivo): array
