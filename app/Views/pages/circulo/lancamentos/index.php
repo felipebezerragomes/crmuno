@@ -16,13 +16,15 @@ $date = static fn ($value, string $format = 'd/m/Y H:i'): string => $value ? dat
     <button class="button button--muted" type="submit">Filtrar</button>
 </form></section>
 <section class="panel"><div class="table-wrap"><table class="data-table">
-    <thead><tr><th>Data</th><th>Entidade</th><th>Vendedor</th><th>Tipo</th><th>Origem</th><th>Descricao</th><th>Pontos</th><th>Vencimento</th><th>Status</th><th>Acoes</th></tr></thead>
+    <thead><tr><th>Data</th><th>Entidade</th><th>Vendedor</th><th>Tipo</th><th>Origem</th><th>Regra</th><th>Descricao</th><th>Pontos</th><th>Vencimento</th><th>Status</th><th>Acoes</th></tr></thead>
     <tbody>
         <?php foreach ($lancamentos as $launch): ?>
+            <?php $origin = trim((string) ($launch['origem'] ?? '') . (!empty($launch['origem_tipo']) ? ' / ' . $launch['origem_tipo'] . '#' . (int) $launch['origem_id'] : '')); ?>
             <tr>
                 <td><?= $safe($date($launch['data_lancamento'])) ?></td>
                 <td><a href="/circulo/<?= $launch['entidade_tipo'] === 'arquiteto' ? 'arquitetos' : 'escritorios' ?>/<?= (int) $launch['entidade_id'] ?>"><?= $safe($launch['entidade_nome']) ?></a></td>
-                <td><?= $safe($launch['vendedor_nome']) ?></td><td><?= $safe($launch['tipo']) ?></td><td><?= $safe($launch['origem']) ?></td>
+                <td><?= $safe($launch['vendedor_nome']) ?></td><td><?= $safe($launch['tipo']) ?></td><td><?= $safe($origin) ?></td>
+                <td><?= $safe($launch['regra_nome'] ?? $launch['regra_codigo'] ?? '-') ?></td>
                 <td><?= $safe($launch['descricao']) ?></td><td><strong><?= (int) $launch['pontos'] ?></strong></td><td><?= $safe($date($launch['vence_em'], 'd/m/Y')) ?></td>
                 <td><span class="badge <?= (int) $launch['estornado'] === 1 ? 'badge--danger' : 'badge--success' ?>"><?= (int) $launch['estornado'] === 1 ? 'estornado' : 'ativo' ?></span></td>
                 <td>
@@ -34,6 +36,6 @@ $date = static fn ($value, string $format = 'd/m/Y H:i'): string => $value ? dat
                 </td>
             </tr>
         <?php endforeach; ?>
-        <?php if (empty($lancamentos)): ?><tr><td colspan="10" class="empty-state">Nenhum lancamento encontrado.</td></tr><?php endif; ?>
+        <?php if (empty($lancamentos)): ?><tr><td colspan="11" class="empty-state">Nenhum lancamento encontrado.</td></tr><?php endif; ?>
     </tbody>
 </table></div></section>

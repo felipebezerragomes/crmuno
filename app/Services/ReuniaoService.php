@@ -104,18 +104,6 @@ class ReuniaoService
         $after = Reuniao::find($id) ?? $record;
         $this->history->record('reuniao_realizada', 'Reuniao realizada', $record['titulo'] ?? null, $after, $record, $after);
 
-        if (!empty($after['arquiteto_id'])) {
-            $this->circulo->awardAutomatic(
-                'reuniao_realizada',
-                'arquiteto',
-                (int) $after['arquiteto_id'],
-                'reuniao',
-                $id,
-                null,
-                'Reuniao realizada: ' . (string) ($after['titulo'] ?? ('#' . $id))
-            );
-        }
-
         return ['ok' => true, 'errors' => []];
     }
 
@@ -130,6 +118,11 @@ class ReuniaoService
         Reuniao::markStatus($id, 'cancelada', null, null, $record['resultado'] ?? 'pendente', (int) Auth::id());
         $after = Reuniao::find($id) ?? $record;
         $this->history->record('reuniao_cancelada', 'Reuniao cancelada', $record['titulo'] ?? null, $after, $record, $after);
+        $this->circulo->reverseAutomaticByOrigin(
+            'reuniao',
+            $id,
+            'Reuniao cancelada; pontuacao automatica de reuniao foi desativada pelo HTML.'
+        );
 
         return ['ok' => true, 'errors' => []];
     }

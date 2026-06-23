@@ -28,4 +28,4 @@ $date = static fn ($value, string $format = 'd/m/Y H:i'): string => $value ? dat
         <?php if (empty($architects)): ?><tr><td colspan="3" class="empty-state">Nenhum especificador vinculado.</td></tr><?php endif; ?>
     </tbody>
 </table></div></section>
-<?php $extractTitle = 'Lancamentos do escritorio'; require __DIR__ . '/extrato_lancamentos.php'; ?>
+<?php $extractTitle = 'Lancamentos do escritorio e especificadores vinculados'; $showVia = true; require __DIR__ . '/extrato_lancamentos.php'; ?>

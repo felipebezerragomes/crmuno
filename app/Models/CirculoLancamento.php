@@ -45,6 +45,24 @@ class CirculoLancamento
         return $statement->fetchAll();
     }
 
+    public static function byOfficeWithArchitects(int $officeId): array
+    {
+        $statement = Database::connection()->prepare(
+            self::baseSelect() . '
+                LEFT JOIN arquitetos via_arquiteto
+                    ON via_arquiteto.id = l.entidade_id AND l.entidade_tipo = \'arquiteto\'
+                WHERE (
+                    (l.entidade_tipo = \'escritorio\' AND l.entidade_id = :office_id)
+                    OR (l.entidade_tipo = \'arquiteto\' AND via_arquiteto.escritorio_id = :office_id)
+                )
+                AND l.deletado_em IS NULL
+                ORDER BY l.data_lancamento DESC, l.id DESC'
+        );
+        $statement->execute(['office_id' => $officeId]);
+
+        return $statement->fetchAll();
+    }
+
     public static function find(int $id): ?array
     {
         $statement = Database::connection()->prepare(
@@ -62,7 +80,7 @@ class CirculoLancamento
             "SELECT id FROM circulo_lancamentos
              WHERE regra_id = :regra_id AND entidade_tipo = :entidade_tipo AND entidade_id = :entidade_id
                  AND origem_tipo = :origem_tipo AND origem_id = :origem_id AND tipo = 'credito'
-                 AND deletado_em IS NULL LIMIT 1"
+                 AND estornado = 0 AND ativo = 1 AND deletado_em IS NULL LIMIT 1"
         );
         $statement->execute([
             'regra_id' => $ruleId,
@@ -73,6 +91,32 @@ class CirculoLancamento
         ]);
 
         return (bool) $statement->fetchColumn();
+    }
+
+    public static function automaticCreditsByOrigin(string $originType, int $originId, ?array $ruleCodes = null): array
+    {
+        $sql = self::baseSelect() . " WHERE l.origem_tipo = :origem_tipo AND l.origem_id = :origem_id
+            AND l.tipo = 'credito' AND l.estornado = 0 AND l.ativo = 1 AND l.deletado_em IS NULL
+            AND l.origem <> 'manual'";
+        $params = [
+            'origem_tipo' => $originType,
+            'origem_id' => $originId,
+        ];
+
+        if ($ruleCodes !== null && $ruleCodes !== []) {
+            $placeholders = [];
+            foreach (array_values($ruleCodes) as $index => $code) {
+                $key = 'codigo_' . $index;
+                $placeholders[] = ':' . $key;
+                $params[$key] = $code;
+            }
+            $sql .= ' AND r.codigo IN (' . implode(', ', $placeholders) . ')';
+        }
+
+        $statement = Database::connection()->prepare($sql . ' ORDER BY l.id');
+        $statement->execute($params);
+
+        return $statement->fetchAll();
     }
 
     public static function create(array $data): int
@@ -92,7 +136,7 @@ class CirculoLancamento
         return (int) Database::connection()->lastInsertId();
     }
 
-    public static function markReversed(int $id, int $userId, string $reason): void
+    public static function markReversed(int $id, ?int $userId, string $reason): void
     {
         $statement = Database::connection()->prepare(
             'UPDATE circulo_lancamentos
@@ -104,24 +148,37 @@ class CirculoLancamento
 
     public static function summaryForEntity(string $entityType, int $entityId): array
     {
+        $where = 'l.entidade_tipo = :entidade_tipo AND l.entidade_id = :entidade_id';
+        $params = ['entidade_tipo' => $entityType, 'entidade_id' => $entityId];
+
+        if ($entityType === 'escritorio') {
+            $where = "(
+                (l.entidade_tipo = 'escritorio' AND l.entidade_id = :entidade_id)
+                OR (l.entidade_tipo = 'arquiteto' AND summary_arquiteto.escritorio_id = :entidade_id)
+            )";
+            $params = ['entidade_id' => $entityId];
+        }
+
         $statement = Database::connection()->prepare(
             "SELECT
-                COALESCE(SUM(CASE WHEN ativo = 1 AND estornado = 0 AND tipo NOT IN ('estorno', 'expiracao') THEN pontos ELSE 0 END), 0) AS pontos_total,
-                COALESCE(SUM(CASE WHEN ativo = 1 AND estornado = 0 AND tipo NOT IN ('estorno', 'expiracao')
-                    AND data_lancamento <= NOW() AND (vence_em IS NULL OR vence_em >= CURRENT_DATE)
-                    THEN pontos ELSE 0 END), 0) AS pontos_validos,
-                COALESCE(SUM(CASE WHEN ativo = 1 AND estornado = 0 AND tipo NOT IN ('estorno', 'expiracao')
-                    AND vence_em IS NOT NULL AND vence_em < CURRENT_DATE AND pontos > 0
-                    THEN pontos ELSE 0 END), 0) AS pontos_expirados,
-                COALESCE(SUM(CASE WHEN estornado = 1 THEN ABS(pontos) ELSE 0 END), 0) AS pontos_estornados,
-                COALESCE(SUM(CASE WHEN ativo = 1 AND estornado = 0 AND tipo NOT IN ('estorno', 'expiracao') AND pontos < 0
-                    THEN ABS(pontos) ELSE 0 END), 0) AS pontos_debitos,
-                MAX(data_lancamento) AS ultimo_lancamento_em,
-                MAX(vendedor_id) AS vendedor_id
-             FROM circulo_lancamentos
-             WHERE entidade_tipo = :entidade_tipo AND entidade_id = :entidade_id AND deletado_em IS NULL"
+                COALESCE(SUM(CASE WHEN l.ativo = 1 AND l.estornado = 0 AND l.tipo NOT IN ('estorno', 'expiracao') THEN l.pontos ELSE 0 END), 0) AS pontos_total,
+                COALESCE(SUM(CASE WHEN l.ativo = 1 AND l.estornado = 0 AND l.tipo NOT IN ('estorno', 'expiracao')
+                    AND l.data_lancamento <= NOW() AND (l.vence_em IS NULL OR l.vence_em >= CURRENT_DATE)
+                    THEN l.pontos ELSE 0 END), 0) AS pontos_validos,
+                COALESCE(SUM(CASE WHEN l.ativo = 1 AND l.estornado = 0 AND l.tipo NOT IN ('estorno', 'expiracao')
+                    AND l.vence_em IS NOT NULL AND l.vence_em < CURRENT_DATE AND l.pontos > 0
+                    THEN l.pontos ELSE 0 END), 0) AS pontos_expirados,
+                COALESCE(SUM(CASE WHEN l.estornado = 1 THEN ABS(l.pontos) ELSE 0 END), 0) AS pontos_estornados,
+                COALESCE(SUM(CASE WHEN l.ativo = 1 AND l.estornado = 0 AND l.tipo NOT IN ('estorno', 'expiracao') AND l.pontos < 0
+                    THEN ABS(l.pontos) ELSE 0 END), 0) AS pontos_debitos,
+                MAX(l.data_lancamento) AS ultimo_lancamento_em,
+                MAX(l.vendedor_id) AS vendedor_id
+             FROM circulo_lancamentos l
+             LEFT JOIN arquitetos summary_arquiteto
+                ON summary_arquiteto.id = l.entidade_id AND l.entidade_tipo = 'arquiteto'
+             WHERE {$where} AND l.deletado_em IS NULL"
         );
-        $statement->execute(['entidade_tipo' => $entityType, 'entidade_id' => $entityId]);
+        $statement->execute($params);
 
         return $statement->fetch() ?: [];
     }
@@ -129,9 +186,18 @@ class CirculoLancamento
     public static function participants(): array
     {
         $statement = Database::connection()->query(
-            'SELECT entidade_tipo, entidade_id, MAX(vendedor_id) AS vendedor_id
-             FROM circulo_lancamentos WHERE deletado_em IS NULL
-             GROUP BY entidade_tipo, entidade_id'
+            "SELECT entidade_tipo, entidade_id
+             FROM circulo_lancamentos
+             WHERE deletado_em IS NULL
+             GROUP BY entidade_tipo, entidade_id
+             UNION
+             SELECT 'escritorio' AS entidade_tipo, a.escritorio_id AS entidade_id
+             FROM circulo_lancamentos l
+             INNER JOIN arquitetos a ON a.id = l.entidade_id
+             WHERE l.entidade_tipo = 'arquiteto'
+                AND a.escritorio_id IS NOT NULL
+                AND l.deletado_em IS NULL
+             GROUP BY a.escritorio_id"
         );
 
         return $statement->fetchAll();
@@ -156,6 +222,7 @@ class CirculoLancamento
     {
         return 'SELECT l.*, v.nome AS vendedor_nome, r.nome AS regra_nome, r.codigo AS regra_codigo,
                        a.nome AS arquiteto_nome, e.nome AS escritorio_nome,
+                       CASE WHEN l.entidade_tipo = \'arquiteto\' THEN a.nome ELSE NULL END AS via_arquiteto_nome,
                        CASE WHEN l.entidade_tipo = \'arquiteto\' THEN a.nome ELSE e.nome END AS entidade_nome
                 FROM circulo_lancamentos l
                 INNER JOIN vendedores v ON v.id = l.vendedor_id

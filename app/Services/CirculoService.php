@@ -74,7 +74,7 @@ class CirculoService
         return [
             'entity' => $office,
             'summary' => CirculoResumo::find('escritorio', $id) ?? $this->emptySummary('escritorio', $id),
-            'launches' => CirculoLancamento::byEntity('escritorio', $id),
+            'launches' => CirculoLancamento::byOfficeWithArchitects($id),
             'architects' => $architects,
         ];
     }
@@ -103,7 +103,7 @@ class CirculoService
             'pontos_expirados' => 0,
             'pontos_estornados' => 0,
             'pontos_debitos' => 0,
-            'categoria_nome' => 'Sem categoria',
+            'categoria_nome' => 'Traço',
             'ultimo_lancamento_em' => null,
         ];
     }

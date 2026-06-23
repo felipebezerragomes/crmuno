@@ -8,7 +8,17 @@ use App\Models\CirculoRegra;
 
 class CirculoRegraService
 {
-    private const ORIGINS = ['manual', 'evento_presenca', 'reuniao_realizada', 'orcamento_aprovado', 'negociacao_ganha', 'ajuste'];
+    private const ORIGINS = [
+        'manual',
+        'evento_presenca',
+        'reuniao_realizada',
+        'orcamento_aprovado',
+        'negociacao_ganha',
+        'ajuste',
+        'orcamento_emitido',
+        'venda_realizada',
+        'conteudo',
+    ];
     private const ENTITY_TYPES = ['arquiteto', 'escritorio', 'ambos'];
     private const POINT_TYPES = ['fixa', 'percentual_valor'];
 

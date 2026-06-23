@@ -58,7 +58,7 @@ class CirculoLancamentoService
             return $result;
         }
         $id = CirculoLancamento::create($result['data']);
-        $this->summaries->recalculate($result['data']['entidade_tipo'], $result['data']['entidade_id']);
+        $this->recalculateImpacted($result['data']['entidade_tipo'], $result['data']['entidade_id']);
         $record = CirculoLancamento::find($id) ?? $result['data'];
         $this->recordHistory('circulo_lancamento_manual', 'Lancamento manual no Circulo', $record);
 
@@ -89,16 +89,12 @@ class CirculoLancamentoService
             )) {
                 continue;
             }
-            $points = $rule['tipo_pontuacao'] === 'percentual_valor'
-                ? (int) round(max(0, (float) $baseValue) * (float) $rule['percentual_valor'] / 100, 0, PHP_ROUND_HALF_UP)
-                : (int) $rule['pontos'];
+            $points = $this->pointsForRule($rule, $baseValue);
             if ($points <= 0) {
                 continue;
             }
             $launchDate = date('Y-m-d H:i:s');
-            $expires = !empty($rule['validade_dias'])
-                ? date('Y-m-d', strtotime('+' . (int) $rule['validade_dias'] . ' days'))
-                : null;
+            $expires = $this->expirationDate($launchDate, $rule['validade_dias'] === null ? null : (int) $rule['validade_dias']);
             $id = CirculoLancamento::create([
                 'vendedor_id' => (int) $entity['vendedor_id'],
                 'entidade_tipo' => $entityType,
@@ -123,10 +119,135 @@ class CirculoLancamentoService
             $created++;
         }
         if ($created > 0) {
-            $this->summaries->recalculate($entityType, $entityId);
+            $this->recalculateImpacted($entityType, $entityId);
         }
 
         return ['ok' => true, 'created' => $created];
+    }
+
+    public function awardAutomaticRule(
+        string $ruleCode,
+        string $entityType,
+        int $entityId,
+        string $origin,
+        string $originType,
+        int $originId,
+        ?float $baseValue,
+        string $description,
+        ?int $pointsOverride = null,
+        ?string $launchDate = null
+    ): array {
+        $rule = CirculoRegra::findActiveByCode($ruleCode);
+        $entity = $this->entity($entityType, $entityId);
+        if (
+            !$rule
+            || !$entity
+            || empty($entity['vendedor_id'])
+            || !in_array($rule['entidade_tipo'], [$entityType, 'ambos'], true)
+        ) {
+            return ['ok' => false, 'created' => 0];
+        }
+
+        if (CirculoLancamento::automaticExists(
+            (int) $rule['id'],
+            $entityType,
+            $entityId,
+            $originType,
+            $originId
+        )) {
+            return ['ok' => true, 'created' => 0];
+        }
+
+        $points = $pointsOverride ?? $this->pointsForRule($rule, $baseValue);
+        if ($points <= 0) {
+            return ['ok' => true, 'created' => 0];
+        }
+
+        $launchDate = $this->normalizeDateTime($launchDate) ?? date('Y-m-d H:i:s');
+        $id = CirculoLancamento::create([
+            'vendedor_id' => (int) $entity['vendedor_id'],
+            'entidade_tipo' => $entityType,
+            'entidade_id' => $entityId,
+            'regra_id' => (int) $rule['id'],
+            'tipo' => 'credito',
+            'origem' => $origin,
+            'origem_tipo' => $originType,
+            'origem_id' => $originId,
+            'descricao' => $description,
+            'observacoes' => null,
+            'pontos' => $points,
+            'valor_base' => $baseValue === null ? null : number_format($baseValue, 2, '.', ''),
+            'percentual_aplicado' => $pointsOverride === null ? $rule['percentual_valor'] : null,
+            'data_lancamento' => $launchDate,
+            'vence_em' => $this->expirationDate($launchDate, $rule['validade_dias'] === null ? null : (int) $rule['validade_dias']),
+            'criado_por' => Auth::id(),
+            'ativo' => 1,
+        ]);
+
+        $record = CirculoLancamento::find($id) ?? [];
+        $this->recordHistory('circulo_lancamento_automatico', 'Pontuacao automatica no Circulo', $record);
+        $this->recalculateImpacted($entityType, $entityId);
+
+        return ['ok' => true, 'created' => 1];
+    }
+
+    public function reverseAutomaticByOrigin(
+        string $originType,
+        int $originId,
+        string $reason,
+        ?array $ruleCodes = null
+    ): int {
+        $records = CirculoLancamento::automaticCreditsByOrigin($originType, $originId, $ruleCodes);
+        if ($records === []) {
+            return 0;
+        }
+
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+        $reversed = 0;
+        $impacted = [];
+
+        try {
+            foreach ($records as $record) {
+                CirculoLancamento::markReversed((int) $record['id'], Auth::id(), $reason);
+                $reverseId = CirculoLancamento::create([
+                    'vendedor_id' => (int) $record['vendedor_id'],
+                    'entidade_tipo' => $record['entidade_tipo'],
+                    'entidade_id' => (int) $record['entidade_id'],
+                    'regra_id' => $record['regra_id'],
+                    'tipo' => 'estorno',
+                    'origem' => 'ajuste',
+                    'origem_tipo' => $originType,
+                    'origem_id' => $originId,
+                    'descricao' => 'Estorno automatico: ' . $record['descricao'],
+                    'observacoes' => $reason,
+                    'pontos' => -(int) $record['pontos'],
+                    'valor_base' => $record['valor_base'],
+                    'percentual_aplicado' => $record['percentual_aplicado'],
+                    'data_lancamento' => date('Y-m-d H:i:s'),
+                    'vence_em' => null,
+                    'criado_por' => Auth::id(),
+                    'ativo' => 1,
+                ]);
+                $after = CirculoLancamento::find($reverseId) ?? $record;
+                $this->recordHistory('circulo_lancamento_estornado', 'Lancamento automatico do Circulo estornado', $after);
+                $impacted[$record['entidade_tipo'] . ':' . $record['entidade_id']] = [
+                    $record['entidade_tipo'],
+                    (int) $record['entidade_id'],
+                ];
+                $reversed++;
+            }
+            $pdo->commit();
+        } catch (\Throwable $exception) {
+            $pdo->rollBack();
+            throw $exception;
+        }
+
+        foreach ($impacted as [$type, $id]) {
+            $this->recalculateImpacted((string) $type, (int) $id);
+        }
+
+        return $reversed;
     }
 
     public function reverse(int $id, string $reason): array
@@ -148,7 +269,7 @@ class CirculoLancamentoService
         $pdo = Database::connection();
         $pdo->beginTransaction();
         try {
-            CirculoLancamento::markReversed($id, (int) Auth::id(), $reason);
+            CirculoLancamento::markReversed($id, Auth::id(), $reason);
             $reverseId = CirculoLancamento::create([
                 'vendedor_id' => (int) $record['vendedor_id'],
                 'entidade_tipo' => $record['entidade_tipo'],
@@ -168,7 +289,7 @@ class CirculoLancamentoService
                 'criado_por' => Auth::id(),
                 'ativo' => 1,
             ]);
-            $this->summaries->recalculate($record['entidade_tipo'], (int) $record['entidade_id']);
+            $this->recalculateImpacted($record['entidade_tipo'], (int) $record['entidade_id']);
             $after = CirculoLancamento::find($reverseId) ?? $record;
             $this->recordHistory('circulo_lancamento_estornado', 'Lancamento do Circulo estornado', $after);
             $pdo->commit();
@@ -187,6 +308,56 @@ class CirculoLancamentoService
             'escritorios' => Escritorio::activeByScope(null),
             'regras' => CirculoRegra::active(),
         ];
+    }
+
+    private function pointsForRule(array $rule, ?float $baseValue): int
+    {
+        if ($rule['tipo_pontuacao'] === 'percentual_valor') {
+            return (int) round(
+                max(0, (float) $baseValue) * (float) $rule['percentual_valor'] / 100,
+                0,
+                PHP_ROUND_HALF_UP
+            );
+        }
+
+        return (int) $rule['pontos'];
+    }
+
+    private function expirationDate(string $launchDate, ?int $validityDays): ?string
+    {
+        if ($validityDays === null) {
+            return null;
+        }
+
+        $base = new \DateTimeImmutable(substr($launchDate, 0, 10) . ' 00:00:00');
+        if ($validityDays === 365) {
+            return $base->modify('+1 year')->format('Y-m-d');
+        }
+
+        return $base->modify('+' . $validityDays . ' days')->format('Y-m-d');
+    }
+
+    private function normalizeDateTime(?string $value): ?string
+    {
+        if ($value === null || trim($value) === '') {
+            return null;
+        }
+
+        return $this->dateTime($value);
+    }
+
+    private function recalculateImpacted(string $entityType, int $entityId): void
+    {
+        $this->summaries->recalculate($entityType, $entityId);
+
+        if ($entityType !== 'arquiteto') {
+            return;
+        }
+
+        $architect = Arquiteto::find($entityId);
+        if (!empty($architect['escritorio_id'])) {
+            $this->summaries->recalculate('escritorio', (int) $architect['escritorio_id']);
+        }
     }
 
     private function validateManual(array $input): array
@@ -235,6 +406,10 @@ class CirculoLancamentoService
             $errors['regra_id'] = 'Selecione uma regra valida.';
         } elseif ($rule && !in_array($rule['entidade_tipo'], [$entityType, 'ambos'], true)) {
             $errors['regra_id'] = 'Regra incompativel com o participante.';
+        }
+
+        if ($expires === null && $launchDate !== null && $rule && !empty($rule['validade_dias'])) {
+            $expires = $this->expirationDate($launchDate, (int) $rule['validade_dias']);
         }
 
         return [

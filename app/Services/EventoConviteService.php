@@ -163,6 +163,14 @@ class EventoConviteService
             $after
         );
 
+        if (!$active && $record['presenca'] === 'presente') {
+            $this->circulo->reverseAutomaticByOrigin(
+                'evento_convite',
+                $id,
+                'Convite desativado apos presenca pontuada.'
+            );
+        }
+
         return ['ok' => true, 'errors' => []];
     }
 
@@ -246,31 +254,60 @@ class EventoConviteService
             $after
         );
 
-        if ($presence === 'presente' && !empty($record['arquiteto_id'])) {
-            $this->circulo->awardAutomatic(
-                'evento_presenca',
-                'arquiteto',
-                (int) $record['arquiteto_id'],
-                'evento_convite',
-                $id,
-                null,
-                'Presenca no evento ' . (string) ($evento['nome'] ?? ('#' . $eventoId))
-            );
-            $architect = Arquiteto::find((int) $record['arquiteto_id']);
-            if (!empty($architect['escritorio_id'])) {
-                $this->circulo->awardAutomatic(
+        if ($presence === 'presente') {
+            $destination = $this->pointsDestination($record);
+            if ($destination !== null) {
+                $this->circulo->awardAutomaticRule(
+                    $this->eventRuleCode($evento),
+                    $destination['type'],
+                    $destination['id'],
                     'evento_presenca',
-                    'escritorio',
-                    (int) $architect['escritorio_id'],
                     'evento_convite',
                     $id,
                     null,
-                    'Presenca de especificador no evento ' . (string) ($evento['nome'] ?? ('#' . $eventoId))
+                    'Presenca no evento ' . (string) ($evento['nome'] ?? ('#' . $eventoId)),
+                    null,
+                    $evento['data_inicio'] ?? null
                 );
             }
+        } elseif ($record['presenca'] === 'presente') {
+            $this->circulo->reverseAutomaticByOrigin(
+                'evento_convite',
+                $id,
+                'Presenca revertida para ausencia.'
+            );
         }
 
         return ['ok' => true, 'errors' => []];
+    }
+
+    private function pointsDestination(array $invite): ?array
+    {
+        if ($invite['convidado_tipo'] === 'arquiteto' && !empty($invite['arquiteto_id'])) {
+            return ['type' => 'arquiteto', 'id' => (int) $invite['arquiteto_id']];
+        }
+
+        if ($invite['convidado_tipo'] === 'escritorio' && !empty($invite['escritorio_id'])) {
+            return ['type' => 'escritorio', 'id' => (int) $invite['escritorio_id']];
+        }
+
+        if ($invite['convidado_tipo'] === 'cliente' && !empty($invite['cliente_id'])) {
+            $client = Cliente::find((int) $invite['cliente_id']);
+            if (!empty($client['arquiteto_id'])) {
+                return ['type' => 'arquiteto', 'id' => (int) $client['arquiteto_id']];
+            }
+        }
+
+        return null;
+    }
+
+    private function eventRuleCode(array $event): string
+    {
+        return match ((string) ($event['categoria'] ?? '')) {
+            'cafe_atelie', 'portas_abertas', 'cafe', 'visita', 'relacionamento' => 'evento_leve',
+            'atelie_vivo', 'industria_aberta', 'muno_talks', 'treinamento', 'showroom', 'palestra' => 'evento_tecnico',
+            default => 'evento_premium',
+        };
     }
 
     private function validate(array $input, array $evento, ?array $existing = null): array

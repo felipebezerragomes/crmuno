@@ -2,6 +2,10 @@
 
 CRM Muno em PHP 8.2, Apache e MySQL via Docker, sem Laravel, sem Node obrigatorio e sem Composer obrigatorio nesta etapa.
 
+## Auditoria do protótipo
+
+A auditoria tecnica esta em `docs/auditoria`. Ela compara o HTML original com o CRM atual, nao implementa correcoes e registra os ajustes recomendados para etapas futuras.
+
 ## Etapa 08
 
 Esta etapa amplia a carteira comercial com o modulo interno do Circulo Muno:
@@ -33,14 +37,15 @@ Esta etapa amplia a carteira comercial com o modulo interno do Circulo Muno:
 - planejamento e realizacao de custos por categoria;
 - totais de custos materializados e recalculados no evento;
 - historico automatico de eventos, convites, presencas e custos;
-- categorias Bronze, Prata, Ouro e Diamante;
-- regras configuraveis de pontuacao fixa ou percentual;
+- categorias oficiais Traco, Materia, Forma e Icone;
+- regras oficiais do HTML original para orcamento, venda, evento e conteudo;
 - ledger append-only de creditos, debitos, ajustes, estornos e expiracoes;
 - extratos e rankings de especificadores e escritorios;
 - resumos materializados e totalmente recalculaveis;
 - lancamentos manuais e estornos restritos ao admin;
-- pontuacao automatica por presenca em evento, reuniao realizada e orcamento aprovado;
-- validade e expiracao de pontos;
+- pontuacao automatica por orcamento emitido, venda realizada e presenca em evento;
+- validade de 12 meses, equivalente a `vence12m(data)` do HTML original;
+- estorno automatico para reversoes principais de orcamento e presenca em evento;
 - historico automatico dos lancamentos do Circulo;
 - escopo de acesso por vendedor;
 - menus por permissao;
@@ -515,11 +520,17 @@ Como testar:
 - Creditos e ajustes positivos somam; debitos e ajustes negativos reduzem os pontos validos.
 - Lancamentos vencidos deixam de compor os pontos validos e entram em pontos expirados.
 - Lancamentos estornados deixam de compor o saldo e recebem um registro adicional do tipo `estorno`.
-- A categoria e escolhida pela faixa ativa que contem os pontos validos.
-- Presenca em evento gera 50 pontos, reuniao realizada gera 25 e orcamento aprovado gera 1% do total, conforme os seeds iniciais.
-- A pontuacao percentual e arredondada para inteiro com `PHP_ROUND_HALF_UP`.
+- A categoria e escolhida pela faixa ativa que contem os pontos validos: Traco (0-49), Materia (50-149), Forma (150-299) e Icone (300+).
+- Todos os creditos oficiais vencem em 12 meses. No backend, regras com `validade_dias = 365` usam a mesma semantica de `vence12m(data)` do HTML: adicionar 1 ano calendario a data do lancamento.
+- Orcamento enviado/emitido gera `orcamento_emitido` (+3). Acima de R$ 20.000 gera tambem `orcamento_acima_20k` (+5). Acima de R$ 50.000 gera tambem `orcamento_acima_50k` (+15). O HTML usa comparacao estrita `> 20000` e `> 50000`, e as faixas sao cumulativas.
+- Orcamento aprovado e tratado como `venda_realizada`: `floor(total / 1000) * 2`, com teto de 100 pontos.
+- Presenca em evento usa o tipo mais proximo dos campos existentes: `cafe`, `visita` e `relacionamento` pontuam `evento_leve` (+5); `treinamento`, `showroom` e `palestra` pontuam `evento_tecnico` (+7); demais categorias pontuam `evento_premium` (+10).
+- O destino da pontuacao de convite segue o HTML: convite de especificador pontua o especificador; convite de escritorio pontua o escritorio; convite de cliente pontua o especificador vinculado ao cliente; convite avulso nao pontua.
+- Escritorios aparecem como participantes do Circulo e o resumo/extrato de escritorio consolida lancamentos diretos do escritorio e lancamentos dos especificadores vinculados, indicando quando o ponto veio via especificador.
+- Foto simples, foto profissional, post marcando, post colaborativo e video/case sao regras manuais nomeadas nesta etapa.
+- Reuniao realizada nao pontua automaticamente, pois nao aparece como regra final de pontos no HTML original.
 - A chave logica `regra + entidade + origem_tipo + origem_id` evita duplicidade automatica.
-- Cancelamentos posteriores de evento, reuniao ou orcamento exigem estorno manual nesta etapa.
+- Reversoes principais geram estorno automatico append-only por origem: ausencia apos presenca, convite desativado, evento cancelado e orcamento enviado cancelado. Estorno manual administrativo continua disponivel.
 
 As permissoes estao em `config/permissions.php`. O escopo por vendedor fica centralizado em `app/Core/Scope.php`.
 
@@ -569,46 +580,50 @@ As permissoes estao em `config/permissions.php`. O escopo por vendedor fica cent
 42. Login como vendedor A e confirmar que apenas eventos da propria carteira aparecem.
 43. Tentar acessar evento, convite e custo de vendedor B por URL direta e confirmar acesso negado.
 44. Login como especificador e confirmar que `/eventos` nao pode ser acessado.
-45. Login como admin e acessar `/circulo/categorias`; confirmar Bronze, Prata, Ouro e Diamante.
-46. Acessar `/circulo/regras`; confirmar as quatro regras iniciais.
+45. Login como admin e acessar `/circulo/categorias`; confirmar `traco`, `materia`, `forma` e `icone`.
+46. Acessar `/circulo/regras`; confirmar `orcamento_emitido`, `orcamento_acima_20k`, `orcamento_acima_50k`, `venda_realizada`, `evento_leve`, `evento_tecnico`, `evento_premium`, `foto_simples`, `foto_profissional`, `post_marcando`, `post_colaborativo`, `video_case` e `ajuste_manual`.
 47. Criar escritorio e especificador para os vendedores A e B.
-48. Criar credito manual para o especificador A em `/circulo/lancamentos/novo`.
+48. Criar credito manual nomeado para o especificador A em `/circulo/lancamentos/novo`.
 49. Conferir o credito no extrato e no ranking de especificadores.
 50. Estornar o credito informando o motivo e confirmar a retirada do saldo valido.
-51. Criar evento do vendedor A, convidar o especificador A, confirmar o convite e marcar presente.
-52. Confirmar um unico credito automatico de 50 pontos com origem `evento_presenca`.
-53. Repetir a marcacao de presenca e confirmar que o credito nao foi duplicado.
-54. Criar reuniao do especificador A e marcar realizada.
-55. Confirmar um unico credito automatico de 25 pontos com origem `reuniao_realizada`.
-56. Criar orcamento do especificador A, enviar e aprovar.
-57. Confirmar credito automatico de 1% do total com origem `orcamento_aprovado`.
-58. Recalcular o resumo do especificador e confirmar a categoria correspondente.
-59. Criar credito manual para o escritorio A e conferir ranking e extrato de escritorios.
-60. Login como vendedor A e confirmar que o ranking mostra somente sua carteira.
-61. Confirmar acesso ao extrato do especificador A.
-62. Tentar abrir o extrato do especificador/escritorio B por URL direta e confirmar bloqueio.
-63. Tentar acessar `/circulo/regras`, `/circulo/categorias` e `/circulo/lancamentos/novo` como vendedor e confirmar bloqueio.
-64. Login como especificador e confirmar que `/circulo` redireciona para o dashboard.
-65. Login como admin e acessar `/importacoes`.
-66. Baixar o template de produtos.
-67. Criar CSV de produtos com uma linha valida e uma invalida.
-68. Enviar CSV e confirmar que o preview mostra uma linha valida e uma invalida.
-69. Confirmar a importacao e verificar que apenas a linha valida foi gravada.
-70. Baixar o template de clientes.
-71. Criar CSV de clientes para vendedor A.
-72. Confirmar preview e processar importacao.
-73. Verificar cliente criado/atualizado em `/clientes`.
-74. Criar CSV de especificadores com escritorio da carteira.
-75. Confirmar importacao e vinculo com vendedor/escritorio.
-76. Criar CSV de vendedores e importar como admin.
-77. Criar CSV de escritorios e importar como admin.
-78. Criar uma importacao em preview e cancelar antes de confirmar.
-79. Confirmar que importacao cancelada nao grava entidades finais.
-80. Criar usuario vendedor A.
-81. Login como vendedor A e acessar `/importacoes`.
-82. Tentar importar produtos como vendedor A e confirmar bloqueio.
-83. Importar cliente com `vendedor_id` de vendedor B no CSV.
-84. Confirmar que o cliente fica vinculado ao vendedor A.
+51. Criar orcamento do especificador A, enviar e confirmar `orcamento_emitido` com 3 pontos.
+52. Criar/enviar orcamento acima de R$ 20.000 e confirmar tambem `orcamento_acima_20k` com 5 pontos.
+53. Criar/enviar orcamento acima de R$ 50.000 e confirmar tambem `orcamento_acima_50k` com 15 pontos.
+54. Aprovar orcamento e confirmar `venda_realizada` com 2 pontos por R$ 1.000, usando `floor` e teto de 100.
+55. Criar evento leve, convidar especificador, confirmar convite, marcar presente e confirmar 5 pontos.
+56. Criar evento tecnico, convidar escritorio, confirmar convite, marcar presente e confirmar 7 pontos no escritorio.
+57. Criar evento premium, convidar cliente vinculado a especificador, confirmar convite, marcar presente e confirmar 10 pontos no especificador do cliente.
+58. Repetir a mesma acao automatica e confirmar que o credito nao foi duplicado.
+59. Reverter presenca para ausencia e confirmar estorno automatico append-only.
+60. Cancelar evento com presenca pontuada e confirmar estorno automatico, se aplicavel.
+61. Criar reuniao do especificador A e marcar realizada; confirmar que reuniao nao pontua automaticamente.
+62. Recalcular o resumo do especificador e confirmar as categorias Traco/Materia/Forma/Icone.
+63. Criar credito manual para o escritorio A e conferir ranking/extrato de escritorios com lancamentos diretos e via especificadores.
+64. Login como vendedor A e confirmar que o ranking mostra somente sua carteira.
+65. Confirmar acesso ao extrato do especificador A.
+66. Tentar abrir o extrato do especificador/escritorio B por URL direta e confirmar bloqueio.
+67. Tentar acessar `/circulo/regras`, `/circulo/categorias` e `/circulo/lancamentos/novo` como vendedor e confirmar bloqueio.
+68. Login como especificador e confirmar que `/circulo` redireciona para o dashboard.
+69. Login como admin e acessar `/importacoes`.
+70. Baixar o template de produtos.
+71. Criar CSV de produtos com uma linha valida e uma invalida.
+72. Enviar CSV e confirmar que o preview mostra uma linha valida e uma invalida.
+73. Confirmar a importacao e verificar que apenas a linha valida foi gravada.
+74. Baixar o template de clientes.
+75. Criar CSV de clientes para vendedor A.
+76. Confirmar preview e processar importacao.
+77. Verificar cliente criado/atualizado em `/clientes`.
+78. Criar CSV de especificadores com escritorio da carteira.
+79. Confirmar importacao e vinculo com vendedor/escritorio.
+80. Criar CSV de vendedores e importar como admin.
+81. Criar CSV de escritorios e importar como admin.
+82. Criar uma importacao em preview e cancelar antes de confirmar.
+83. Confirmar que importacao cancelada nao grava entidades finais.
+84. Criar usuario vendedor A.
+85. Login como vendedor A e acessar `/importacoes`.
+86. Tentar importar produtos como vendedor A e confirmar bloqueio.
+87. Importar cliente com `vendedor_id` de vendedor B no CSV.
+88. Confirmar que o cliente fica vinculado ao vendedor A.
 85. Tentar importar especificador usando escritorio de vendedor B e confirmar linha invalida.
 86. Confirmar que vendedor A ve somente importacoes da propria carteira.
 87. Login como especificador.

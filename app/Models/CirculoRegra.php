@@ -50,6 +50,18 @@ class CirculoRegra
         return $row ?: null;
     }
 
+    public static function findActiveByCode(string $code): ?array
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT * FROM circulo_regras
+             WHERE codigo = :codigo AND ativo = 1 AND deletado_em IS NULL LIMIT 1'
+        );
+        $statement->execute(['codigo' => $code]);
+        $row = $statement->fetch();
+
+        return $row ?: null;
+    }
+
     public static function codeExists(string $code, ?int $ignoreId = null): bool
     {
         $sql = 'SELECT id FROM circulo_regras WHERE codigo = :codigo AND deletado_em IS NULL';

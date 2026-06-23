@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Core\Auth;
 use App\Core\Scope;
 use App\Models\Evento;
+use App\Models\EventoConvite;
 use App\Models\Vendedor;
 
 class EventoService
@@ -16,10 +17,12 @@ class EventoService
     private const STATUS_EDITAVEIS = ['rascunho', 'agendado'];
 
     private HistoricoComercialService $history;
+    private CirculoLancamentoService $circulo;
 
     public function __construct()
     {
         $this->history = new HistoricoComercialService();
+        $this->circulo = new CirculoLancamentoService();
     }
 
     public function all(array $filters = []): array
@@ -88,7 +91,12 @@ class EventoService
 
     public function cancel(int $id): array
     {
-        return $this->transition($id, 'cancelado', self::STATUS_EDITAVEIS, 'evento_cancelado', 'Evento cancelado');
+        $result = $this->transition($id, 'cancelado', self::STATUS_EDITAVEIS, 'evento_cancelado', 'Evento cancelado');
+        if ($result['ok']) {
+            $this->reverseEventPresencePoints($id);
+        }
+
+        return $result;
     }
 
     public function complete(int $id): array
@@ -152,6 +160,21 @@ class EventoService
         $this->recordHistory($event, $title, $record['nome'] ?? null, $after, $record, $after);
 
         return ['ok' => true, 'errors' => []];
+    }
+
+    private function reverseEventPresencePoints(int $eventId): void
+    {
+        foreach (EventoConvite::byEvento($eventId) as $invite) {
+            if ($invite['presenca'] !== 'presente') {
+                continue;
+            }
+
+            $this->circulo->reverseAutomaticByOrigin(
+                'evento_convite',
+                (int) $invite['id'],
+                'Evento cancelado apos presenca pontuada.'
+            );
+        }
     }
 
     private function validate(array $input, ?array $existing = null): array

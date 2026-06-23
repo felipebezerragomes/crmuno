@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Core\Auth;
 use App\Core\Database;
 use App\Core\Scope;
+use App\Models\Cliente;
 use App\Models\Orcamento;
 use App\Models\OrcamentoItem;
 use App\Models\Produto;
@@ -92,25 +93,19 @@ class OrcamentoService
 
     public function send(int $id): array
     {
-        return $this->statusTransition($id, 'enviado', ['rascunho'], 'orcamento_enviado', 'Orcamento enviado');
+        $result = $this->statusTransition($id, 'enviado', ['rascunho'], 'orcamento_enviado', 'Orcamento enviado');
+        if ($result['ok']) {
+            $this->awardIssuedBudget($id);
+        }
+
+        return $result;
     }
 
     public function approve(int $id): array
     {
         $result = $this->statusTransition($id, 'aprovado', ['enviado'], 'orcamento_aprovado', 'Orcamento aprovado');
         if ($result['ok']) {
-            $record = Orcamento::find($id);
-            if ($record && !empty($record['arquiteto_id'])) {
-                $this->circulo->awardAutomatic(
-                    'orcamento_aprovado',
-                    'arquiteto',
-                    (int) $record['arquiteto_id'],
-                    'orcamento',
-                    $id,
-                    (float) $record['total'],
-                    'Orcamento aprovado: ' . (string) ($record['numero'] ?? ('#' . $id))
-                );
-            }
+            $this->awardSale($id);
         }
 
         return $result;
@@ -129,7 +124,17 @@ class OrcamentoService
 
     public function cancel(int $id): array
     {
-        return $this->statusTransition($id, 'cancelado', ['rascunho', 'enviado'], 'orcamento_cancelado', 'Orcamento cancelado');
+        $result = $this->statusTransition($id, 'cancelado', ['rascunho', 'enviado'], 'orcamento_cancelado', 'Orcamento cancelado');
+        if ($result['ok']) {
+            $this->circulo->reverseAutomaticByOrigin(
+                'orcamento',
+                $id,
+                'Orcamento cancelado antes de valer.',
+                ['orcamento_emitido', 'orcamento_acima_20k', 'orcamento_acima_50k']
+            );
+        }
+
+        return $result;
     }
 
     public function duplicate(int $id): array
@@ -203,6 +208,112 @@ class OrcamentoService
     public function options(): array
     {
         return $this->context->options();
+    }
+
+    private function awardIssuedBudget(int $id): void
+    {
+        $record = Orcamento::find($id);
+        if (!$record) {
+            return;
+        }
+
+        $architectId = $this->architectIdForBudget($record);
+        if ($architectId === null) {
+            return;
+        }
+
+        $total = (float) $record['total'];
+        $number = (string) ($record['numero'] ?? ('#' . $id));
+        $launchDate = $record['enviado_em'] ?? null;
+
+        $this->circulo->awardAutomaticRule(
+            'orcamento_emitido',
+            'arquiteto',
+            $architectId,
+            'orcamento_emitido',
+            'orcamento',
+            $id,
+            $total,
+            'Orcamento emitido: ' . $number,
+            null,
+            $launchDate
+        );
+
+        if ($total > 20000) {
+            $this->circulo->awardAutomaticRule(
+                'orcamento_acima_20k',
+                'arquiteto',
+                $architectId,
+                'orcamento_emitido',
+                'orcamento',
+                $id,
+                $total,
+                'Orcamento acima de R$ 20 mil: ' . $number,
+                null,
+                $launchDate
+            );
+        }
+
+        if ($total > 50000) {
+            $this->circulo->awardAutomaticRule(
+                'orcamento_acima_50k',
+                'arquiteto',
+                $architectId,
+                'orcamento_emitido',
+                'orcamento',
+                $id,
+                $total,
+                'Orcamento acima de R$ 50 mil: ' . $number,
+                null,
+                $launchDate
+            );
+        }
+    }
+
+    private function awardSale(int $id): void
+    {
+        $record = Orcamento::find($id);
+        if (!$record) {
+            return;
+        }
+
+        $architectId = $this->architectIdForBudget($record);
+        if ($architectId === null) {
+            return;
+        }
+
+        $total = (float) $record['total'];
+        $points = min(100, (int) floor($total / 1000) * 2);
+        if ($points <= 0) {
+            return;
+        }
+
+        $this->circulo->awardAutomaticRule(
+            'venda_realizada',
+            'arquiteto',
+            $architectId,
+            'venda_realizada',
+            'orcamento',
+            $id,
+            $total,
+            'Venda realizada: ' . (string) ($record['numero'] ?? ('#' . $id)),
+            $points,
+            $record['aprovado_em'] ?? null
+        );
+    }
+
+    private function architectIdForBudget(array $record): ?int
+    {
+        if (!empty($record['arquiteto_id'])) {
+            return (int) $record['arquiteto_id'];
+        }
+
+        if (empty($record['cliente_id'])) {
+            return null;
+        }
+
+        $client = Cliente::find((int) $record['cliente_id']);
+        return !empty($client['arquiteto_id']) ? (int) $client['arquiteto_id'] : null;
     }
 
     public function prefillFromNegociacao(int $negociacaoId): array
