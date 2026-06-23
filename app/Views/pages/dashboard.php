@@ -170,6 +170,18 @@ $role = $user['papel'] ?? '';
                     <span>Top escritorio</span>
                     <strong><?= $safe($counts['circulo_top_escritorio'] ?? '-') ?></strong>
                 </a>
+                <a class="metric-card" href="/importacoes">
+                    <span>Importacoes no mes</span>
+                    <strong><?= $safe($counts['importacoes_mes'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/importacoes">
+                    <span>Importacoes com erro</span>
+                    <strong><?= $safe($counts['importacoes_com_erro'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/importacoes">
+                    <span>Linhas importadas no mes</span>
+                    <strong><?= $safe($counts['importacoes_linhas_mes'] ?? 0) ?></strong>
+                </a>
             </div>
         </div>
     </section>
@@ -299,6 +311,18 @@ $role = $user['papel'] ?? '';
                 <a class="metric-card" href="/circulo/ranking/escritorios">
                     <span>Top escritorio</span>
                     <strong><?= $safe($counts['circulo_top_escritorio'] ?? '-') ?></strong>
+                </a>
+                <a class="metric-card" href="/importacoes">
+                    <span>Importacoes no mes</span>
+                    <strong><?= $safe($counts['importacoes_mes'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/importacoes">
+                    <span>Importacoes com erro</span>
+                    <strong><?= $safe($counts['importacoes_com_erro'] ?? 0) ?></strong>
+                </a>
+                <a class="metric-card" href="/importacoes">
+                    <span>Linhas importadas no mes</span>
+                    <strong><?= $safe($counts['importacoes_linhas_mes'] ?? 0) ?></strong>
                 </a>
             </div>
         </div>

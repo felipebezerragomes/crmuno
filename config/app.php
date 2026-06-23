@@ -14,4 +14,5 @@ return [
     'debug' => filter_var($env('APP_DEBUG', true), FILTER_VALIDATE_BOOLEAN),
     'timezone' => $env('APP_TIMEZONE', 'America/Sao_Paulo'),
     'base_url' => rtrim((string) $env('APP_URL', 'http://localhost:8080'), '/'),
+    'import_csv_max_bytes' => (int) $env('IMPORT_CSV_MAX_BYTES', 2097152),
 ];

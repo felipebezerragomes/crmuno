@@ -29,6 +29,7 @@ $menu = [
     ['/produtos', 'Produtos', Permission::can('produtos.view_all') || Permission::can('produtos.view_active')],
     ['/eventos', 'Eventos', Permission::can('eventos.view_all') || Permission::can('eventos.view_own')],
     ['/circulo', 'Circulo Muno', Permission::can('circulo.dashboard.view_all') || Permission::can('circulo.dashboard.view_own')],
+    ['/importacoes', 'Importacoes', Permission::can('importacoes.view_all') || Permission::can('importacoes.view_own')],
     ['/historico-comercial', 'Historico Comercial', Permission::can('historico.view_all') || Permission::can('historico.view_own')],
     ['/perfil', 'Perfil', Permission::can('perfil.view_own')],
 ];

@@ -380,6 +380,7 @@ a {
 .search-form input,
 .search-form select,
 .form-field input,
+.form-field input[type="file"],
 .form-field select,
 .form-field textarea,
 .deal-card__stage select,

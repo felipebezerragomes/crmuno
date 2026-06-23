@@ -59,6 +59,9 @@ services:
       - ./database/migrations/023_create_circulo_lancamentos.sql:/docker-entrypoint-initdb.d/023_create_circulo_lancamentos.sql:ro
       - ./database/migrations/024_create_circulo_resumos.sql:/docker-entrypoint-initdb.d/024_create_circulo_resumos.sql:ro
       - ./database/migrations/025_update_historico_comercial_add_circulo_events.sql:/docker-entrypoint-initdb.d/025_update_historico_comercial_add_circulo_events.sql:ro
+      - ./database/migrations/026_create_importacoes.sql:/docker-entrypoint-initdb.d/026_create_importacoes.sql:ro
+      - ./database/migrations/027_create_importacao_linhas.sql:/docker-entrypoint-initdb.d/027_create_importacao_linhas.sql:ro
+      - ./database/migrations/028_update_historico_comercial_add_importacao_events.sql:/docker-entrypoint-initdb.d/028_update_historico_comercial_add_importacao_events.sql:ro
       - ./database/seeds/admin_user.sql:/docker-entrypoint-initdb.d/010_admin_user.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]

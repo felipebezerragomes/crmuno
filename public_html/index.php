@@ -18,6 +18,7 @@ use App\Controllers\EventoOrcamentoController;
 use App\Controllers\FunilController;
 use App\Controllers\FunilEtapaController;
 use App\Controllers\HistoricoComercialController;
+use App\Controllers\ImportacaoController;
 use App\Controllers\NegociacaoController;
 use App\Controllers\OrcamentoController;
 use App\Controllers\OrcamentoItemController;
@@ -228,6 +229,14 @@ $router->post('/circulo/categorias/{id}/ativar', [CirculoCategoriaController::cl
 $router->post('/circulo/recalcular', [CirculoController::class, 'recalculateAll']);
 $router->post('/circulo/arquitetos/{id}/recalcular', [CirculoController::class, 'recalculateArchitect']);
 $router->post('/circulo/escritorios/{id}/recalcular', [CirculoController::class, 'recalculateOffice']);
+
+$router->get('/importacoes', [ImportacaoController::class, 'index']);
+$router->get('/importacoes/nova', [ImportacaoController::class, 'create']);
+$router->post('/importacoes/preview', [ImportacaoController::class, 'preview']);
+$router->get('/importacoes/templates/{tipo}', [ImportacaoController::class, 'template']);
+$router->get('/importacoes/{id}', [ImportacaoController::class, 'show']);
+$router->post('/importacoes/{id}/confirmar', [ImportacaoController::class, 'confirm']);
+$router->post('/importacoes/{id}/cancelar', [ImportacaoController::class, 'cancel']);
 
 $router->get('/usuarios', [UsuarioController::class, 'index']);
 $router->get('/usuarios/novo', [UsuarioController::class, 'create']);

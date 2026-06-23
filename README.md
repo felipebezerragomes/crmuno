@@ -313,6 +313,16 @@ Circulo Muno:
 - `POST /circulo/arquitetos/{id}/recalcular`
 - `POST /circulo/escritorios/{id}/recalcular`
 
+Importacoes:
+
+- `GET /importacoes`
+- `GET /importacoes/nova`
+- `POST /importacoes/preview`
+- `GET /importacoes/{id}`
+- `POST /importacoes/{id}/confirmar`
+- `POST /importacoes/{id}/cancelar`
+- `GET /importacoes/templates/{tipo}`
+
 Usuarios:
 
 - `GET /usuarios`
@@ -371,6 +381,8 @@ Admin:
 
 - acessa usuarios, vendedores, escritorios, especificadores, clientes, funil, negociacoes, atividades, tentativas, reunioes, produtos, orcamentos, eventos, Circulo Muno e historico;
 - gerencia categorias e regras, cria lancamentos manuais, estorna e recalcula resumos;
+- cria preview, confirma, cancela e visualiza todas as importacoes manuais;
+- importa vendedores, escritorios, especificadores, clientes e produtos por CSV;
 - gerencia etapas do funil;
 - cria, edita, move etapa, ganha, perde, reabre, realiza, cancela, envia, aprova, recusa, duplica, ativa e desativa todos os registros permitidos.
 
@@ -382,6 +394,8 @@ Vendedor:
 - acessa somente orcamentos com `vendedor_id` igual ao seu vinculo;
 - acessa somente eventos, convites e custos com `vendedor_id` igual ao seu vinculo;
 - consulta dashboard, rankings, extratos e lancamentos do Circulo somente da propria carteira;
+- cria preview, confirma, cancela e visualiza importacoes da propria carteira;
+- importa apenas especificadores e clientes; o `vendedor_id` do CSV e ignorado e substituido pelo vendedor vinculado ao usuario;
 - nao gerencia regras/categorias, nao cria lancamento manual e nao recalcula globalmente;
 - visualiza somente produtos ativos;
 - ao criar registros comerciais ou eventos, o sistema forca o `vendedor_id` do usuario logado;
@@ -391,7 +405,109 @@ Vendedor:
 Especificador:
 
 - acessa apenas dashboard e perfil nesta etapa;
-- nao acessa `/escritorios`, `/clientes`, `/funil`, `/negociacoes`, `/atividades`, `/tentativas-reuniao`, `/reunioes`, `/produtos`, `/orcamentos`, `/eventos`, `/circulo` nem `/historico-comercial`.
+- nao acessa `/escritorios`, `/clientes`, `/funil`, `/negociacoes`, `/atividades`, `/tentativas-reuniao`, `/reunioes`, `/produtos`, `/orcamentos`, `/eventos`, `/circulo`, `/importacoes` nem `/historico-comercial`.
+
+## Etapa 09
+
+A etapa 09 adiciona o modulo de Importacoes Manuais por CSV. O arquivo e salvo fora de `public_html`, em `storage/imports`, e a primeira leitura cria somente um preview: nenhuma entidade final e gravada antes da confirmacao.
+
+Novas migrations:
+
+- `database/migrations/026_create_importacoes.sql`
+- `database/migrations/027_create_importacao_linhas.sql`
+- `database/migrations/028_update_historico_comercial_add_importacao_events.sql`
+
+Comando para aplicar:
+
+```bash
+docker compose exec app php database/migrate.php
+```
+
+Novas tabelas:
+
+- `importacoes`: cabecalho do upload, usuario, vendedor, tipo, status, arquivo salvo, delimitador e totais.
+- `importacao_linhas`: linha normalizada, status, acao prevista, erros, avisos e entidade criada/atualizada depois da confirmacao.
+
+Formatos suportados:
+
+- arquivo `.csv`;
+- primeira linha como cabecalho;
+- delimitador virgula ou ponto e virgula;
+- UTF-8;
+- limite configuravel por `IMPORT_CSV_MAX_BYTES`;
+- Excel deve exportar/salvar como CSV UTF-8.
+
+Tipos e cabecalhos:
+
+```csv
+nome,email,telefone,ativo
+```
+
+```csv
+vendedor_email,vendedor_id,nome,telefone,email,instagram,site,cidade,uf,endereco,observacoes,ativo
+```
+
+```csv
+vendedor_email,vendedor_id,escritorio_nome,escritorio_id,nome,email,telefone,cidade,uf,ativo
+```
+
+```csv
+vendedor_email,vendedor_id,arquiteto_email,arquiteto_id,nome,documento,telefone,email,instagram,cidade,uf,endereco,origem,observacoes,ativo
+```
+
+```csv
+sku,nome,descricao,categoria,unidade,preco_unitario,pecas_por_m2,ativo
+```
+
+Exemplo de produtos:
+
+```csv
+sku,nome,descricao,categoria,unidade,preco_unitario,pecas_por_m2,ativo
+PISO-001,Piso Muno,Porcelanato acetinado,Revestimentos,m2,129.90,4,sim
+,Produto sem preco,Deve falhar,Teste,un,,,
+```
+
+Exemplo de clientes:
+
+```csv
+vendedor_email,vendedor_id,arquiteto_email,arquiteto_id,nome,documento,telefone,email,instagram,cidade,uf,endereco,origem,observacoes,ativo
+vendedor.a@exemplo.com,,arq.a@exemplo.com,,Cliente A,12345678900,11999999999,cliente.a@exemplo.com,@clientea,Sao Paulo,SP,Rua A,Indicacao,Cliente importado,sim
+```
+
+Exemplo de especificadores:
+
+```csv
+vendedor_email,vendedor_id,escritorio_nome,escritorio_id,nome,email,telefone,cidade,uf,ativo
+vendedor.a@exemplo.com,,Studio A,,Arquiteta A,arq.a@exemplo.com,11988888888,Sao Paulo,SP,sim
+```
+
+Fluxo:
+
+1. Acessar `/importacoes`.
+2. Criar nova importacao em `/importacoes/nova`.
+3. Enviar CSV.
+4. Revisar preview com total, linhas validas, invalidas, ignoradas, acao prevista e erros por linha.
+5. Confirmar para gravar apenas linhas validas ou cancelar enquanto o status ainda for `preview`.
+6. Conferir o detalhe final com linhas importadas, atualizadas e erros de processamento.
+
+Regras de escopo:
+
+- Admin pode importar vendedores, escritorios, especificadores, clientes e produtos.
+- Admin pode selecionar um vendedor padrao; se o CSV trouxer outro vendedor, a linha fica invalida.
+- Admin pode deixar o vendedor padrao vazio e informar `vendedor_id` ou `vendedor_email` por linha nos tipos que exigem carteira.
+- Vendedor importa apenas especificadores e clientes.
+- Vendedor sempre usa o `vendedor_id` da sessao; qualquer `vendedor_id` ou `vendedor_email` do CSV e ignorado.
+- Vendedor nao importa vendedores, escritorios nem produtos.
+- Vendedor nao vincula cliente/especificador a escritorio ou especificador de outro vendedor.
+- Especificador nao acessa importacoes.
+
+Como testar:
+
+- Produtos: baixar `/importacoes/templates/produtos`, criar um CSV com uma linha valida e uma invalida, enviar como admin, confirmar preview e verificar o produto criado/atualizado em `/produtos`.
+- Clientes: baixar `/importacoes/templates/clientes`, usar `vendedor_email` ou `vendedor_id`, confirmar preview e verificar o cliente em `/clientes`.
+- Especificadores: baixar `/importacoes/templates/arquitetos`, usar escritorio da mesma carteira, confirmar e verificar em `/arquitetos`.
+- Bloqueio vendedor: login como vendedor, tentar abrir template/importacao de produtos e confirmar bloqueio; importar cliente com `vendedor_id` de outro vendedor e confirmar que o sistema usa a carteira do login.
+- Bloqueio especificador: login como especificador e confirmar que `/importacoes` redireciona para o dashboard.
 
 ## Regras De Pontuacao
 
@@ -473,6 +589,31 @@ As permissoes estao em `config/permissions.php`. O escopo por vendedor fica cent
 62. Tentar abrir o extrato do especificador/escritorio B por URL direta e confirmar bloqueio.
 63. Tentar acessar `/circulo/regras`, `/circulo/categorias` e `/circulo/lancamentos/novo` como vendedor e confirmar bloqueio.
 64. Login como especificador e confirmar que `/circulo` redireciona para o dashboard.
+65. Login como admin e acessar `/importacoes`.
+66. Baixar o template de produtos.
+67. Criar CSV de produtos com uma linha valida e uma invalida.
+68. Enviar CSV e confirmar que o preview mostra uma linha valida e uma invalida.
+69. Confirmar a importacao e verificar que apenas a linha valida foi gravada.
+70. Baixar o template de clientes.
+71. Criar CSV de clientes para vendedor A.
+72. Confirmar preview e processar importacao.
+73. Verificar cliente criado/atualizado em `/clientes`.
+74. Criar CSV de especificadores com escritorio da carteira.
+75. Confirmar importacao e vinculo com vendedor/escritorio.
+76. Criar CSV de vendedores e importar como admin.
+77. Criar CSV de escritorios e importar como admin.
+78. Criar uma importacao em preview e cancelar antes de confirmar.
+79. Confirmar que importacao cancelada nao grava entidades finais.
+80. Criar usuario vendedor A.
+81. Login como vendedor A e acessar `/importacoes`.
+82. Tentar importar produtos como vendedor A e confirmar bloqueio.
+83. Importar cliente com `vendedor_id` de vendedor B no CSV.
+84. Confirmar que o cliente fica vinculado ao vendedor A.
+85. Tentar importar especificador usando escritorio de vendedor B e confirmar linha invalida.
+86. Confirmar que vendedor A ve somente importacoes da propria carteira.
+87. Login como especificador.
+88. Confirmar que `/importacoes` redireciona para o dashboard.
+89. Conferir historico comercial de importacao quando houver `vendedor_id` associado.
 
 ## Seguranca
 
@@ -495,3 +636,10 @@ As permissoes estao em `config/permissions.php`. O escopo por vendedor fica cent
 - Totais de orcamento sao recalculados no backend a partir dos itens, desconto e frete.
 - Historico comercial e append-only e registrado automaticamente nos principais eventos.
 - Especificador nao recebe permissoes para cadastros comerciais internos nesta etapa.
+- Upload de importacao aceita apenas `.csv`, salva com nome interno aleatorio e fica fora de `public_html`.
+- Preview nao grava entidades finais; somente a confirmacao processa linhas validas.
+- Linhas invalidas permanecem registradas com erros e nao sao importadas.
+- Importacao nunca executa delete nem interpreta conteudo do CSV como codigo.
+- Admin pode importar dados globais; vendedor importa apenas clientes e especificadores da propria carteira.
+- Vendedor nao pode assumir carteira de outro vendedor por `vendedor_id` ou `vendedor_email` no CSV.
+- Templates de importacao sao liberados apenas para tipos permitidos ao papel do usuario.

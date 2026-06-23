@@ -16,6 +16,7 @@ use App\Models\CirculoLancamento;
 use App\Models\CirculoResumo;
 use App\Models\Escritorio;
 use App\Models\Evento;
+use App\Models\Importacao;
 use App\Models\Negociacao;
 use App\Models\Orcamento;
 use App\Models\Reuniao;
@@ -35,6 +36,7 @@ class DashboardController
         $orcamentos = Scope::isEspecificador() ? null : Orcamento::stats($vendedorId);
         $eventos = Scope::isEspecificador() ? null : Evento::stats($vendedorId);
         $circulo = Scope::isEspecificador() ? null : CirculoResumo::stats($vendedorId);
+        $importacoes = Scope::isEspecificador() ? null : Importacao::stats($vendedorId);
         $circuloTopArquitetos = Scope::isEspecificador() ? [] : CirculoResumo::ranking('arquiteto', $vendedorId, 1);
         $circuloTopEscritorios = Scope::isEspecificador() ? [] : CirculoResumo::ranking('escritorio', $vendedorId, 1);
         $tentativasRecentes = Scope::isEspecificador() ? null : TentativaReuniao::countLastSevenDays($vendedorId);
@@ -75,6 +77,9 @@ class DashboardController
                 'circulo_lancamentos_mes' => Scope::isEspecificador() ? null : CirculoLancamento::launchesThisMonth($vendedorId),
                 'circulo_top_arquiteto' => $circuloTopArquitetos[0]['entidade_nome'] ?? null,
                 'circulo_top_escritorio' => $circuloTopEscritorios[0]['entidade_nome'] ?? null,
+                'importacoes_mes' => $importacoes['importacoes_mes'] ?? null,
+                'importacoes_com_erro' => $importacoes['importacoes_com_erro'] ?? null,
+                'importacoes_linhas_mes' => $importacoes['linhas_importadas_mes'] ?? null,
                 'tentativas_7_dias' => $tentativasRecentes,
             ],
             'diagnostics' => [

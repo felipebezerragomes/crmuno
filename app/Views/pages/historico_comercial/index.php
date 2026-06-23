@@ -42,6 +42,11 @@ $eventos = [
     'circulo_lancamento_estornado',
     'circulo_resumo_recalculado',
     'circulo_categoria_alterada',
+    'importacao_preview',
+    'importacao_confirmada',
+    'importacao_concluida',
+    'importacao_cancelada',
+    'importacao_erro',
     'observacao',
     'sistema',
 ];
