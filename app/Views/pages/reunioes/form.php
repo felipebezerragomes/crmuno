@@ -16,7 +16,7 @@ $active = array_key_exists('ativo', $reuniao) ? (int) $reuniao['ativo'] : 1;
 <section class="page-header">
     <div>
         <h1><?= $safe($title) ?></h1>
-        <p>Agende ou registre uma reuniao vinculada à carteira comercial.</p>
+        <p>Agende ou registre uma reunião vinculada à carteira comercial.</p>
     </div>
     <a class="button button--muted" href="<?= $redirectToNegociacao && !empty($reuniao['negociacao_id']) ? '/negociacoes/' . (int) $reuniao['negociacao_id'] : '/reunioes' ?>">Voltar</a>
 </section>
@@ -45,9 +45,9 @@ $active = array_key_exists('ativo', $reuniao) ? (int) $reuniao['ativo'] : 1;
             <?php endif; ?>
 
             <div class="form-field">
-                <label for="negociacao_id">Negociacao</label>
+                <label for="negociacao_id">Negociação</label>
                 <select id="negociacao_id" name="negociacao_id" data-scope-select>
-                    <option value="">Sem negociacao</option>
+                    <option value="">Sem negociação</option>
                     <?php foreach ($negociacoes as $negociacao): ?>
                         <option value="<?= (int) $negociacao['id'] ?>" data-vendedor-id="<?= (int) $negociacao['vendedor_id'] ?>" <?= (int) ($reuniao['negociacao_id'] ?? 0) === (int) $negociacao['id'] ? 'selected' : '' ?>>
                             <?= $safe($negociacao['titulo']) ?>
@@ -84,9 +84,9 @@ $active = array_key_exists('ativo', $reuniao) ? (int) $reuniao['ativo'] : 1;
             </div>
 
             <div class="form-field">
-                <label for="escritorio_id">Escritorio</label>
+                <label for="escritorio_id">Escritório</label>
                 <select id="escritorio_id" name="escritorio_id" data-scope-select>
-                    <option value="">Sem escritorio</option>
+                    <option value="">Sem escritório</option>
                     <?php foreach ($escritorios as $escritorio): ?>
                         <option value="<?= (int) $escritorio['id'] ?>" data-vendedor-id="<?= (int) $escritorio['vendedor_id'] ?>" <?= (int) ($reuniao['escritorio_id'] ?? 0) === (int) $escritorio['id'] ? 'selected' : '' ?>>
                             <?= $safe($escritorio['nome']) ?>
@@ -97,7 +97,7 @@ $active = array_key_exists('ativo', $reuniao) ? (int) $reuniao['ativo'] : 1;
             </div>
 
             <div class="form-field">
-                <label for="titulo">Titulo</label>
+                <label for="titulo">Título</label>
                 <input id="titulo" name="titulo" value="<?= $safe($reuniao['titulo'] ?? '') ?>" required>
                 <?= $fieldError('titulo') ?>
             </div>
@@ -113,7 +113,7 @@ $active = array_key_exists('ativo', $reuniao) ? (int) $reuniao['ativo'] : 1;
             </div>
 
             <div class="form-field">
-                <label for="data_reuniao">Data da reuniao</label>
+                <label for="data_reuniao">Data da reunião</label>
                 <input id="data_reuniao" type="datetime-local" name="data_reuniao" value="<?= $safe($dt($reuniao['data_reuniao'] ?? '')) ?>" required>
                 <?= $fieldError('data_reuniao') ?>
             </div>
@@ -155,7 +155,7 @@ $active = array_key_exists('ativo', $reuniao) ? (int) $reuniao['ativo'] : 1;
             </div>
 
             <div class="form-field form-field--wide">
-                <label for="descricao">Descricao</label>
+                <label for="descricao">Descrição</label>
                 <textarea id="descricao" name="descricao"><?= $safe($reuniao['descricao'] ?? '') ?></textarea>
             </div>
 
@@ -165,7 +165,7 @@ $active = array_key_exists('ativo', $reuniao) ? (int) $reuniao['ativo'] : 1;
             </div>
 
             <div class="form-field form-field--wide">
-                <label for="proximos_passos">Proximos passos</label>
+                <label for="proximos_passos">Próximos passos</label>
                 <textarea id="proximos_passos" name="proximos_passos"><?= $safe($reuniao['proximos_passos'] ?? '') ?></textarea>
             </div>
 

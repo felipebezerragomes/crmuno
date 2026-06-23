@@ -27,7 +27,7 @@ class UsuarioController
         Permission::requirePermission('usuarios.view');
 
         Response::view('pages/usuarios/index', [
-            'title' => 'Usuarios',
+            'title' => 'Usuários',
             'usuarios' => $this->service->all(),
         ]);
     }

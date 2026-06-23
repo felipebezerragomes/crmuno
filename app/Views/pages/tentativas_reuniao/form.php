@@ -16,7 +16,7 @@ $active = array_key_exists('ativo', $tentativa) ? (int) $tentativa['ativo'] : 1;
 <section class="page-header">
     <div>
         <h1><?= $safe($title) ?></h1>
-        <p>Registre o contato feito para tentar agendar uma reuniao.</p>
+        <p>Registre o contato feito para tentar agendar uma reunião.</p>
     </div>
     <a class="button button--muted" href="<?= $redirectToNegociacao && !empty($tentativa['negociacao_id']) ? '/negociacoes/' . (int) $tentativa['negociacao_id'] : '/tentativas-reuniao' ?>">Voltar</a>
 </section>
@@ -45,9 +45,9 @@ $active = array_key_exists('ativo', $tentativa) ? (int) $tentativa['ativo'] : 1;
             <?php endif; ?>
 
             <div class="form-field">
-                <label for="negociacao_id">Negociacao</label>
+                <label for="negociacao_id">Negociação</label>
                 <select id="negociacao_id" name="negociacao_id" data-scope-select>
-                    <option value="">Sem negociacao</option>
+                    <option value="">Sem negociação</option>
                     <?php foreach ($negociacoes as $negociacao): ?>
                         <option value="<?= (int) $negociacao['id'] ?>" data-vendedor-id="<?= (int) $negociacao['vendedor_id'] ?>" <?= (int) ($tentativa['negociacao_id'] ?? 0) === (int) $negociacao['id'] ? 'selected' : '' ?>>
                             <?= $safe($negociacao['titulo']) ?>
@@ -84,9 +84,9 @@ $active = array_key_exists('ativo', $tentativa) ? (int) $tentativa['ativo'] : 1;
             </div>
 
             <div class="form-field">
-                <label for="escritorio_id">Escritorio</label>
+                <label for="escritorio_id">Escritório</label>
                 <select id="escritorio_id" name="escritorio_id" data-scope-select>
-                    <option value="">Sem escritorio</option>
+                    <option value="">Sem escritório</option>
                     <?php foreach ($escritorios as $escritorio): ?>
                         <option value="<?= (int) $escritorio['id'] ?>" data-vendedor-id="<?= (int) $escritorio['vendedor_id'] ?>" <?= (int) ($tentativa['escritorio_id'] ?? 0) === (int) $escritorio['id'] ? 'selected' : '' ?>>
                             <?= $safe($escritorio['nome']) ?>
@@ -130,7 +130,7 @@ $active = array_key_exists('ativo', $tentativa) ? (int) $tentativa['ativo'] : 1;
             <label class="checkbox-field">
                 <input type="hidden" name="gerou_reuniao" value="0">
                 <input type="checkbox" name="gerou_reuniao" value="1" <?= (int) ($tentativa['gerou_reuniao'] ?? 0) === 1 ? 'checked' : '' ?>>
-                Gerou reuniao
+                Gerou reunião
             </label>
 
             <label class="checkbox-field">
@@ -140,7 +140,7 @@ $active = array_key_exists('ativo', $tentativa) ? (int) $tentativa['ativo'] : 1;
             </label>
 
             <div class="form-field form-field--wide">
-                <label for="observacoes">Observacoes</label>
+                <label for="observacoes">Observações</label>
                 <textarea id="observacoes" name="observacoes"><?= $safe($tentativa['observacoes'] ?? '') ?></textarea>
             </div>
 

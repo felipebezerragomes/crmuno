@@ -29,7 +29,7 @@ class CirculoLancamentoController
             'tipo' => trim((string) $request->query('tipo', '')),
         ];
         Response::view('pages/circulo/lancamentos/index', [
-            'title' => 'Lancamentos do Circulo',
+            'title' => 'Lançamentos do Círculo',
             'lancamentos' => $this->service->all($filters),
             'filters' => $filters,
             'canCreate' => Permission::can('circulo.lancamentos.create'),
@@ -79,7 +79,7 @@ class CirculoLancamentoController
     private function renderForm(array $lancamento, array $errors = [], int $status = 200): void
     {
         Response::view('pages/circulo/lancamentos/form', array_merge($this->service->options(), [
-            'title' => 'Novo lancamento',
+            'title' => 'Novo lançamento',
             'action' => '/circulo/lancamentos',
             'lancamento' => $lancamento,
             'errors' => $errors,

@@ -28,7 +28,7 @@ class EscritorioController
         $search = trim((string) $request->query('q', ''));
 
         Response::view('pages/escritorios/index', [
-            'title' => 'Escritorios',
+            'title' => 'Escritórios',
             'escritorios' => $this->service->all($search),
             'search' => $search,
         ]);

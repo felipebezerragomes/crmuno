@@ -72,9 +72,9 @@ $selectedVendedor = (int) ($negociacao['vendedor_id'] ?? 0);
             </div>
 
             <div class="form-field">
-                <label for="escritorio_id">Escritorio</label>
+                <label for="escritorio_id">Escritório</label>
                 <select id="escritorio_id" name="escritorio_id" data-scope-select>
-                    <option value="">Sem escritorio</option>
+                    <option value="">Sem escritório</option>
                     <?php foreach ($escritorios as $escritorio): ?>
                         <option
                             value="<?= (int) $escritorio['id'] ?>"
@@ -102,7 +102,7 @@ $selectedVendedor = (int) ($negociacao['vendedor_id'] ?? 0);
             </div>
 
             <div class="form-field">
-                <label for="titulo">Titulo</label>
+                <label for="titulo">Título</label>
                 <input id="titulo" name="titulo" value="<?= $safe($negociacao['titulo'] ?? '') ?>" placeholder="Ex.: Projeto sala de jantar">
                 <?= $fieldError('titulo') ?>
             </div>
@@ -143,13 +143,13 @@ $selectedVendedor = (int) ($negociacao['vendedor_id'] ?? 0);
             </div>
 
             <div class="form-field">
-                <label for="data_previsao_fechamento">Previsao de fechamento</label>
+                <label for="data_previsao_fechamento">Previsão de fechamento</label>
                 <input id="data_previsao_fechamento" type="date" name="data_previsao_fechamento" value="<?= $safe($negociacao['data_previsao_fechamento'] ?? '') ?>">
                 <?= $fieldError('data_previsao_fechamento') ?>
             </div>
 
             <div class="form-field form-field--wide">
-                <label for="descricao">Descricao</label>
+                <label for="descricao">Descrição</label>
                 <textarea id="descricao" name="descricao"><?= $safe($negociacao['descricao'] ?? '') ?></textarea>
             </div>
 

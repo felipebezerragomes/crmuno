@@ -27,7 +27,7 @@ class HistoricoComercialController
         ];
 
         Response::view('pages/historico_comercial/index', [
-            'title' => 'Historico comercial',
+            'title' => 'Histórico comercial',
             'historicos' => $this->service->all($filters),
             'filters' => $filters,
         ]);

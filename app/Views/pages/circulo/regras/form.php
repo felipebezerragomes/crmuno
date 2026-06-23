@@ -5,7 +5,7 @@ use App\Core\Csrf;
 $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
 $error = static fn (string $field): string => isset($errors[$field]) ? '<div class="field-error">' . htmlspecialchars($errors[$field], ENT_QUOTES, 'UTF-8') . '</div>' : '';
 ?>
-<section class="page-header"><div><h1><?= $safe($title) ?></h1><p>Defina origem, participante, calculo e validade.</p></div><a class="button button--muted" href="/circulo/regras">Voltar</a></section>
+<section class="page-header"><div><h1><?= $safe($title) ?></h1><p>Defina origem, participante, cálculo e validade.</p></div><a class="button button--muted" href="/circulo/regras">Voltar</a></section>
 <section class="panel"><div class="panel__body"><form method="post" action="<?= $safe($action) ?>" class="form-grid"><?= Csrf::field() ?>
     <div class="form-field"><label for="codigo">Codigo</label><input id="codigo" name="codigo" value="<?= $safe($regra['codigo'] ?? '') ?>" required><?= $error('codigo') ?></div>
     <div class="form-field"><label for="nome">Nome</label><input id="nome" name="nome" value="<?= $safe($regra['nome'] ?? '') ?>" required><?= $error('nome') ?></div>

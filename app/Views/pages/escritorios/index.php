@@ -6,7 +6,7 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
 ?>
 <section class="page-header">
     <div>
-        <h1>Escritorios</h1>
+        <h1>Escritórios</h1>
         <p>Carteira de escritorios vinculada aos vendedores.</p>
     </div>
     <a class="button" href="/escritorios/novo">Novo escritorio</a>
@@ -31,7 +31,7 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
                     <th>Cidade/UF</th>
                     <th>Especificadores</th>
                     <th>Status</th>
-                    <th>Acoes</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>

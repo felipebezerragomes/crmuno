@@ -38,9 +38,9 @@ $selectedVendedor = (int) ($orcamento['vendedor_id'] ?? 0);
             <?php endif; ?>
 
             <div class="form-field">
-                <label for="negociacao_id">Negociacao</label>
+                <label for="negociacao_id">Negociação</label>
                 <select id="negociacao_id" name="negociacao_id" data-scope-select>
-                    <option value="">Sem negociacao</option>
+                    <option value="">Sem negociação</option>
                     <?php foreach ($negociacoes as $negociacao): ?>
                         <option
                             value="<?= (int) $negociacao['id'] ?>"
@@ -89,9 +89,9 @@ $selectedVendedor = (int) ($orcamento['vendedor_id'] ?? 0);
             </div>
 
             <div class="form-field">
-                <label for="escritorio_id">Escritorio</label>
+                <label for="escritorio_id">Escritório</label>
                 <select id="escritorio_id" name="escritorio_id" data-scope-select>
-                    <option value="">Sem escritorio</option>
+                    <option value="">Sem escritório</option>
                     <?php foreach ($escritorios as $escritorio): ?>
                         <option
                             value="<?= (int) $escritorio['id'] ?>"
@@ -106,7 +106,7 @@ $selectedVendedor = (int) ($orcamento['vendedor_id'] ?? 0);
             </div>
 
             <div class="form-field">
-                <label for="data_orcamento">Data do orcamento</label>
+                <label for="data_orcamento">Data do orçamento</label>
                 <input id="data_orcamento" type="date" name="data_orcamento" value="<?= $safe($orcamento['data_orcamento'] ?? date('Y-m-d')) ?>" required>
                 <?= $fieldError('data_orcamento') ?>
             </div>
@@ -156,7 +156,7 @@ $selectedVendedor = (int) ($orcamento['vendedor_id'] ?? 0);
             </div>
 
             <div class="form-field form-field--wide">
-                <label for="condicoes_pagamento">Condicoes de pagamento</label>
+                <label for="condicoes_pagamento">Condições de pagamento</label>
                 <textarea id="condicoes_pagamento" name="condicoes_pagamento"><?= $safe($orcamento['condicoes_pagamento'] ?? '') ?></textarea>
             </div>
 
@@ -166,7 +166,7 @@ $selectedVendedor = (int) ($orcamento['vendedor_id'] ?? 0);
             </div>
 
             <div class="form-field form-field--wide">
-                <label for="observacoes">Observacoes</label>
+                <label for="observacoes">Observações</label>
                 <textarea id="observacoes" name="observacoes"><?= $safe($orcamento['observacoes'] ?? '') ?></textarea>
             </div>
 

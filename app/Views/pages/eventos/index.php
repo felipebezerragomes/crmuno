@@ -7,7 +7,7 @@ $dateTime = static fn ($value): string => $value ? date('d/m/Y H:i', strtotime((
 <section class="page-header">
     <div>
         <h1>Eventos</h1>
-        <p>Agenda, convites, presencas e custos da carteira comercial.</p>
+        <p>Agenda, convites, presenças e custos da carteira comercial.</p>
     </div>
     <?php if ($canCreate): ?>
         <a class="button" href="/eventos/novo">Novo evento</a>
@@ -47,7 +47,7 @@ $dateTime = static fn ($value): string => $value ? date('d/m/Y H:i', strtotime((
                     <th>Vendedor</th>
                     <th>Categoria</th>
                     <th>Tipo</th>
-                    <th>Inicio</th>
+                    <th>Início</th>
                     <th>Local</th>
                     <th>Status</th>
                     <th>Convites</th>
@@ -55,7 +55,7 @@ $dateTime = static fn ($value): string => $value ? date('d/m/Y H:i', strtotime((
                     <th>Presentes</th>
                     <th>Custo previsto</th>
                     <th>Custo realizado</th>
-                    <th>Acoes</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>

@@ -6,7 +6,7 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
 ?>
 <section class="page-header">
     <div>
-        <h1>Tentativas de reuniao</h1>
+        <h1>Tentativas de reunião</h1>
         <p>Registros de contato para agendar ou confirmar reunioes.</p>
     </div>
     <a class="button" href="/tentativas-reuniao/nova">Nova tentativa</a>
@@ -14,7 +14,7 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
 
 <section class="toolbar">
     <form method="get" action="/tentativas-reuniao" class="search-form search-form--wide">
-        <input name="q" value="<?= $safe($filters['q'] ?? '') ?>" placeholder="Buscar por objetivo, cliente ou negociacao">
+        <input name="q" value="<?= $safe($filters['q'] ?? '') ?>" placeholder="Buscar por objetivo, cliente ou negociação">
         <select name="ativo" aria-label="Ativo">
             <option value="">Ativas e inativas</option>
             <option value="1" <?= ($filters['ativo'] ?? '') === '1' ? 'selected' : '' ?>>Ativas</option>
@@ -33,10 +33,10 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
                     <th>Meio</th>
                     <th>Cliente</th>
                     <th>Especificador</th>
-                    <th>Negociacao</th>
+                    <th>Negociação</th>
                     <th>Resposta</th>
                     <th>Vendedor</th>
-                    <th>Acoes</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>

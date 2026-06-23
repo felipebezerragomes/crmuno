@@ -30,7 +30,7 @@ class ReuniaoController
         ];
 
         Response::view('pages/reunioes/index', [
-            'title' => 'Reunioes',
+            'title' => 'Reuniões',
             'reunioes' => $this->service->all($filters),
             'filters' => $filters,
         ]);
@@ -116,7 +116,7 @@ class ReuniaoController
         }
 
         Response::view('pages/reunioes/show', [
-            'title' => 'Reuniao',
+            'title' => 'Reunião',
             'reuniao' => $record,
         ]);
     }

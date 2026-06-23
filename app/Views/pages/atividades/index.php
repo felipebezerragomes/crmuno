@@ -14,7 +14,7 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
 
 <section class="toolbar">
     <form method="get" action="/atividades" class="search-form search-form--wide">
-        <input name="q" value="<?= $safe($filters['q'] ?? '') ?>" placeholder="Buscar por titulo, cliente ou negociacao">
+        <input name="q" value="<?= $safe($filters['q'] ?? '') ?>" placeholder="Buscar por título, cliente ou negociação">
         <select name="status" aria-label="Status">
             <option value="">Todos os status</option>
             <?php foreach (['pendente' => 'Pendentes', 'realizada' => 'Realizadas', 'cancelada' => 'Canceladas'] as $value => $label): ?>
@@ -35,7 +35,7 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Titulo</th>
+                    <th>Título</th>
                     <th>Tipo</th>
                     <th>Cliente</th>
                     <th>Especificador</th>
@@ -44,7 +44,7 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
                     <th>Prioridade</th>
                     <th>Prevista</th>
                     <th>Status</th>
-                    <th>Acoes</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>

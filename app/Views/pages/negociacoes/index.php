@@ -7,17 +7,17 @@ $money = static fn ($value): string => 'R$ ' . number_format((float) ($value ?? 
 ?>
 <section class="page-header">
     <div>
-        <h1>Negociacoes</h1>
+        <h1>Negociações</h1>
         <p>Lista operacional das oportunidades comerciais.</p>
     </div>
     <?php if ($canCreate): ?>
-        <a class="button" href="/negociacoes/nova">Nova negociacao</a>
+        <a class="button" href="/negociacoes/nova">Nova negociação</a>
     <?php endif; ?>
 </section>
 
 <section class="toolbar">
     <form method="get" action="/negociacoes" class="search-form search-form--wide">
-        <input name="q" value="<?= $safe($filters['q'] ?? '') ?>" placeholder="Buscar por titulo ou cliente">
+        <input name="q" value="<?= $safe($filters['q'] ?? '') ?>" placeholder="Buscar por título ou cliente">
         <select name="status" aria-label="Status">
             <option value="">Todos os status</option>
             <option value="aberta" <?= ($filters['status'] ?? '') === 'aberta' ? 'selected' : '' ?>>Abertas</option>
@@ -46,15 +46,15 @@ $money = static fn ($value): string => 'R$ ' . number_format((float) ($value ?? 
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Titulo</th>
+                    <th>Título</th>
                     <th>Cliente</th>
                     <th>Vendedor</th>
                     <th>Etapa</th>
                     <th>Valor</th>
                     <th>Prob.</th>
                     <th>Status</th>
-                    <th>Previsao</th>
-                    <th>Acoes</th>
+                    <th>Previsão</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -104,7 +104,7 @@ $money = static fn ($value): string => 'R$ ' . number_format((float) ($value ?? 
                     </tr>
                 <?php endforeach; ?>
                 <?php if (empty($negociacoes)): ?>
-                    <tr><td colspan="9" class="empty-state">Nenhuma negociacao encontrada.</td></tr>
+                    <tr><td colspan="9" class="empty-state">Nenhuma negociação encontrada.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>

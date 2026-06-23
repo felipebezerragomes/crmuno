@@ -33,7 +33,7 @@ class OrcamentoController
         ];
 
         Response::view('pages/orcamentos/index', [
-            'title' => 'Orcamentos',
+            'title' => 'Orçamentos',
             'orcamentos' => $this->service->all($filters),
             'filters' => $filters,
             'canCreate' => Permission::can('orcamentos.create') || Permission::can('orcamentos.create_own'),
@@ -120,7 +120,7 @@ class OrcamentoController
         }
 
         Response::view('pages/orcamentos/show', [
-            'title' => 'Orcamento',
+            'title' => 'Orçamento',
             'orcamento' => $record,
             'itens' => OrcamentoItem::byOrcamento((int) $record['id']),
             'historicos' => HistoricoComercial::byOrcamento((int) $record['id']),

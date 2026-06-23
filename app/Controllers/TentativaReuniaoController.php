@@ -29,7 +29,7 @@ class TentativaReuniaoController
         ];
 
         Response::view('pages/tentativas_reuniao/index', [
-            'title' => 'Tentativas de reuniao',
+            'title' => 'Tentativas de reunião',
             'tentativas' => $this->service->all($filters),
             'filters' => $filters,
         ]);

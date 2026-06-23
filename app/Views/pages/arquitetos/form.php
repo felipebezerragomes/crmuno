@@ -37,7 +37,7 @@ $active = array_key_exists('ativo', $arquiteto) ? (int) $arquiteto['ativo'] : 1;
             <?php endif; ?>
 
             <div class="form-field">
-                <label for="escritorio_id">Escritorio</label>
+                <label for="escritorio_id">Escritório</label>
                 <select id="escritorio_id" name="escritorio_id" data-escritorio-select>
                     <option value="">Sem escritorio estruturado</option>
                     <?php foreach ($escritorios as $escritorio): ?>
@@ -71,7 +71,7 @@ $active = array_key_exists('ativo', $arquiteto) ? (int) $arquiteto['ativo'] : 1;
             </div>
 
             <div class="form-field">
-                <label for="escritorio">Escritorio legado</label>
+                <label for="escritorio">Escritório legado</label>
                 <input id="escritorio" name="escritorio" value="<?= $safe($arquiteto['escritorio'] ?? '') ?>">
             </div>
 

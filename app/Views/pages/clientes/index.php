@@ -32,7 +32,7 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
                     <th>Cidade/UF</th>
                     <th>Origem</th>
                     <th>Status</th>
-                    <th>Acoes</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>

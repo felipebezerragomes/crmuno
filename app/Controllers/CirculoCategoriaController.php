@@ -24,7 +24,7 @@ class CirculoCategoriaController
     {
         Permission::requirePermission('circulo.categorias.view');
         Response::view('pages/circulo/categorias/index', [
-            'title' => 'Categorias do Circulo',
+            'title' => 'Categorias do Círculo',
             'categorias' => $this->service->all(),
         ]);
     }

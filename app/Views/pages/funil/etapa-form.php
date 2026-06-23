@@ -46,7 +46,7 @@ $fixed = array_key_exists('fixa', $etapa) ? (int) $etapa['fixa'] : 0;
             </div>
 
             <div class="form-field form-field--wide">
-                <label for="descricao">Descricao</label>
+                <label for="descricao">Descrição</label>
                 <textarea id="descricao" name="descricao"><?= $safe($etapa['descricao'] ?? '') ?></textarea>
             </div>
 

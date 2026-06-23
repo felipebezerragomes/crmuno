@@ -3,7 +3,7 @@
 $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'), ENT_QUOTES, 'UTF-8');
 $labels = [
     'vendedores' => 'Vendedores',
-    'escritorios' => 'Escritorios',
+    'escritorios' => 'Escritórios',
     'arquitetos' => 'Especificadores',
     'clientes' => 'Clientes',
     'produtos' => 'Produtos',
@@ -14,11 +14,11 @@ $badge = static fn (string $status): string => in_array($status, ['concluido', '
 ?>
 <section class="page-header">
     <div>
-        <h1>Importacoes</h1>
-        <p>Uploads CSV com preview, validacao e confirmacao manual.</p>
+        <h1>Importações</h1>
+        <p>Uploads CSV com preview, validação e confirmação manual.</p>
     </div>
     <?php if ($canCreate): ?>
-        <a class="button" href="/importacoes/nova">Nova importacao</a>
+        <a class="button" href="/importacoes/nova">Nova importação</a>
     <?php endif; ?>
 </section>
 
@@ -29,17 +29,17 @@ $badge = static fn (string $status): string => in_array($status, ['concluido', '
                 <tr>
                     <th>ID</th>
                     <th>Tipo</th>
-                    <th>Usuario</th>
+                    <th>Usuário</th>
                     <th>Vendedor</th>
                     <th>Status</th>
                     <th>Total</th>
-                    <th>Validas</th>
-                    <th>Invalidas</th>
+                    <th>Válidas</th>
+                    <th>Inválidas</th>
                     <th>Importadas</th>
                     <th>Atualizadas</th>
                     <th>Ignoradas</th>
                     <th>Data</th>
-                    <th>Acoes</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -61,7 +61,7 @@ $badge = static fn (string $status): string => in_array($status, ['concluido', '
                     </tr>
                 <?php endforeach; ?>
                 <?php if (empty($importacoes)): ?>
-                    <tr><td colspan="13" class="empty-state">Nenhuma importacao encontrada.</td></tr>
+                    <tr><td colspan="13" class="empty-state">Nenhuma importação encontrada.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>

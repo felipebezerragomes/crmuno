@@ -102,7 +102,7 @@ $active = array_key_exists('ativo', $cliente) ? (int) $cliente['ativo'] : 1;
             </div>
 
             <div class="form-field form-field--wide">
-                <label for="observacoes">Observacoes</label>
+                <label for="observacoes">Observações</label>
                 <textarea id="observacoes" name="observacoes"><?= $safe($cliente['observacoes'] ?? '') ?></textarea>
             </div>
 

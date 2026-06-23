@@ -19,12 +19,12 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
                 <tr>
                     <th>Nome</th>
                     <th>Vendedor</th>
-                    <th>Escritorio</th>
+                    <th>Escritório</th>
                     <th>Telefone</th>
                     <th>E-mail</th>
                     <th>Cidade/UF</th>
                     <th>Status</th>
-                    <th>Acoes</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>

@@ -42,7 +42,7 @@ class NegociacaoController
         ];
 
         Response::view('pages/negociacoes/index', [
-            'title' => 'Negociacoes',
+            'title' => 'Negociações',
             'negociacoes' => $this->service->all($filters),
             'filters' => $filters,
             'etapas' => FunilEtapa::active(),
@@ -87,7 +87,7 @@ class NegociacaoController
         }
 
         Response::view('pages/negociacoes/show', [
-            'title' => 'Negociacao',
+            'title' => 'Negociação',
             'negociacao' => $record,
             'etapasAbertas' => FunilEtapa::activeForNegotiation(),
             'atividades' => Atividade::byNegociacao((int) $record['id']),

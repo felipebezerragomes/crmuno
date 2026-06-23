@@ -53,14 +53,14 @@ $eventos = [
 ?>
 <section class="page-header">
     <div>
-        <h1>Historico comercial</h1>
+        <h1>Histórico comercial</h1>
         <p>Linha do tempo dos principais eventos comerciais.</p>
     </div>
 </section>
 
 <section class="toolbar">
     <form method="get" action="/historico-comercial" class="search-form search-form--wide">
-        <input name="q" value="<?= $safe($filters['q'] ?? '') ?>" placeholder="Buscar por titulo, descricao, cliente ou negociacao">
+        <input name="q" value="<?= $safe($filters['q'] ?? '') ?>" placeholder="Buscar por título, descrição, cliente ou negociação">
         <select name="tipo_evento" aria-label="Tipo de evento">
             <option value="">Todos os eventos</option>
             <?php foreach ($eventos as $evento): ?>
@@ -78,15 +78,15 @@ $eventos = [
                 <tr>
                     <th>Data</th>
                     <th>Tipo</th>
-                    <th>Titulo</th>
-                    <th>Descricao</th>
+                    <th>Título</th>
+                    <th>Descrição</th>
                     <th>Cliente</th>
                     <th>Especificador</th>
-                    <th>Negociacao</th>
-                    <th>Orcamento</th>
+                    <th>Negociação</th>
+                    <th>Orçamento</th>
                     <th>Evento</th>
                     <th>Vendedor</th>
-                    <th>Usuario</th>
+                    <th>Usuário</th>
                 </tr>
             </thead>
             <tbody>
@@ -124,7 +124,7 @@ $eventos = [
                     </tr>
                 <?php endforeach; ?>
                 <?php if (empty($historicos)): ?>
-                    <tr><td colspan="11" class="empty-state">Nenhum historico encontrado.</td></tr>
+                    <tr><td colspan="11" class="empty-state">Nenhum histórico encontrado.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>

@@ -1,10 +1,21 @@
-# CRM Muno
+# CRM Munó
 
-CRM Muno em PHP 8.2, Apache e MySQL via Docker, sem Laravel, sem Node obrigatorio e sem Composer obrigatorio nesta etapa.
+CRM Munó em PHP 8.2, Apache e MySQL via Docker, sem Laravel, sem Node obrigatório e sem Composer obrigatório nesta etapa.
 
 ## Auditoria do protótipo
 
-A auditoria tecnica esta em `docs/auditoria`. Ela compara o HTML original com o CRM atual, nao implementa correcoes e registra os ajustes recomendados para etapas futuras.
+A auditoria técnica está em `docs/auditoria`. Ela compara o HTML original com o CRM atual e registra os ajustes recomendados para etapas futuras.
+
+## Etapa 11B
+
+A etapa 11B aplica paridade visual com o HTML original sem alterar regras de negócio, banco, permissões ou integrações:
+
+- sidebar de 216px com fundo ink, marca Munó, ícones lineares, estados ativos e rótulos acentuados;
+- tokens visuais, raios, sombras, botões, badges, formulários, tabelas, cards e painéis aproximados do protótipo;
+- dashboard e funil/kanban com hierarquia, espaçamento e microinterações mais próximas do HTML de referência;
+- correções de encoding/copy em menus, títulos e rotas administrativas principais.
+
+O relatório da etapa fica em `docs/auditoria/correcoes_visuais_html.md`.
 
 ## Etapa 08
 

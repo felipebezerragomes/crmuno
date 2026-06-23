@@ -23,7 +23,7 @@ class CirculoRegraController
     public function index(): void
     {
         Permission::requirePermission('circulo.regras.view');
-        Response::view('pages/circulo/regras/index', ['title' => 'Regras do Circulo', 'regras' => $this->service->all()]);
+        Response::view('pages/circulo/regras/index', ['title' => 'Regras do Círculo', 'regras' => $this->service->all()]);
     }
 
     public function create(): void

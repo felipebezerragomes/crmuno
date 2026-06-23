@@ -4,18 +4,18 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
 $date = static fn ($value): string => $value ? date('d/m/Y H:i', strtotime((string) $value)) : '-';
 ?>
 <section class="page-header">
-    <div><h1><?= $safe($title) ?></h1><p>Classificacao por pontos validos e totais.</p></div>
+    <div><h1><?= $safe($title) ?></h1><p>Classificação por pontos válidos e totais.</p></div>
     <a class="button button--muted" href="/circulo">Voltar</a>
 </section>
 <section class="toolbar">
     <a class="button button--muted" href="/circulo/ranking">Geral</a>
     <a class="button button--muted" href="/circulo/ranking/arquitetos">Especificadores</a>
-    <a class="button button--muted" href="/circulo/ranking/escritorios">Escritorios</a>
+    <a class="button button--muted" href="/circulo/ranking/escritorios">Escritórios</a>
 </section>
 <section class="panel">
     <div class="table-wrap">
         <table class="data-table">
-            <thead><tr><th>Posicao</th><th>Nome</th><th>Tipo</th><th>Vendedor</th><th>Escritorio</th><th>Pontos validos</th><th>Pontos totais</th><th>Categoria</th><th>Ultimo lancamento</th><th>Extrato</th></tr></thead>
+            <thead><tr><th>Posição</th><th>Nome</th><th>Tipo</th><th>Vendedor</th><th>Escritório</th><th>Pontos válidos</th><th>Pontos totais</th><th>Categoria</th><th>Último lançamento</th><th>Extrato</th></tr></thead>
             <tbody>
                 <?php foreach ($ranking as $index => $row): ?>
                     <?php $type = (string) $row['entidade_tipo']; ?>

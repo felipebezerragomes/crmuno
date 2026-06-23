@@ -10,7 +10,7 @@ $maxMb = number_format(((int) $maxBytes) / 1024 / 1024, 1, ',', '.');
 ?>
 <section class="page-header">
     <div>
-        <h1>Nova importacao</h1>
+        <h1>Nova importação</h1>
         <p>Envie um CSV UTF-8 para gerar o preview antes de gravar dados.</p>
     </div>
     <a class="button button--muted" href="/importacoes">Voltar</a>

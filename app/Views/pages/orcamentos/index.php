@@ -7,17 +7,17 @@ $money = static fn ($value): string => 'R$ ' . number_format((float) ($value ?? 
 ?>
 <section class="page-header">
     <div>
-        <h1>Orcamentos</h1>
-        <p>Propostas comerciais ligadas a clientes, especificadores e negociacoes.</p>
+        <h1>Orçamentos</h1>
+        <p>Propostas comerciais ligadas a clientes, especificadores e negociações.</p>
     </div>
     <?php if ($canCreate): ?>
-        <a class="button" href="/orcamentos/novo">Novo orcamento</a>
+        <a class="button" href="/orcamentos/novo">Novo orçamento</a>
     <?php endif; ?>
 </section>
 
 <section class="toolbar">
     <form method="get" action="/orcamentos" class="search-form search-form--wide">
-        <input name="q" value="<?= $safe($filters['q'] ?? '') ?>" placeholder="Buscar por numero, titulo, cliente ou negociacao">
+        <input name="q" value="<?= $safe($filters['q'] ?? '') ?>" placeholder="Buscar por número, título, cliente ou negociação">
         <select name="status" aria-label="Status">
             <option value="">Todos os status</option>
             <?php foreach (['rascunho', 'enviado', 'aprovado', 'recusado', 'cancelado'] as $status): ?>
@@ -38,16 +38,16 @@ $money = static fn ($value): string => 'R$ ' . number_format((float) ($value ?? 
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Numero</th>
-                    <th>Titulo</th>
+                    <th>Número</th>
+                    <th>Título</th>
                     <th>Cliente</th>
                     <th>Especificador</th>
-                    <th>Negociacao</th>
+                    <th>Negociação</th>
                     <th>Vendedor</th>
                     <th>Data</th>
                     <th>Status</th>
                     <th>Total</th>
-                    <th>Acoes</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -89,7 +89,7 @@ $money = static fn ($value): string => 'R$ ' . number_format((float) ($value ?? 
                     </tr>
                 <?php endforeach; ?>
                 <?php if (empty($orcamentos)): ?>
-                    <tr><td colspan="10" class="empty-state">Nenhum orcamento encontrado.</td></tr>
+                    <tr><td colspan="10" class="empty-state">Nenhum orçamento encontrado.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>

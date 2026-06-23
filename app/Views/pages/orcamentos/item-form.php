@@ -10,7 +10,7 @@ $fieldError = static fn (string $field): string => isset($errors[$field])
 <section class="page-header">
     <div>
         <h1><?= $safe($title) ?></h1>
-        <p>Altere o item enquanto o orcamento ainda esta em rascunho.</p>
+        <p>Altere o item enquanto o orçamento ainda está em rascunho.</p>
     </div>
     <a class="button button--muted" href="/orcamentos/<?= (int) $orcamentoId ?>">Voltar</a>
 </section>
@@ -91,7 +91,7 @@ $fieldError = static fn (string $field): string => isset($errors[$field])
             </div>
 
             <div class="form-field form-field--wide">
-                <label for="descricao">Descricao</label>
+                <label for="descricao">Descrição</label>
                 <textarea id="descricao" name="descricao"><?= $safe($item['descricao'] ?? '') ?></textarea>
             </div>
 

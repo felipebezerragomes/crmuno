@@ -6,15 +6,15 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
 ?>
 <section class="page-header">
     <div>
-        <h1>Reunioes</h1>
-        <p>Agenda e resultado das reunioes comerciais.</p>
+        <h1>Reuniões</h1>
+        <p>Agenda e resultado das reuniões comerciais.</p>
     </div>
-    <a class="button" href="/reunioes/nova">Nova reuniao</a>
+    <a class="button" href="/reunioes/nova">Nova reunião</a>
 </section>
 
 <section class="toolbar">
     <form method="get" action="/reunioes" class="search-form search-form--wide">
-        <input name="q" value="<?= $safe($filters['q'] ?? '') ?>" placeholder="Buscar por titulo, cliente ou negociacao">
+        <input name="q" value="<?= $safe($filters['q'] ?? '') ?>" placeholder="Buscar por título, cliente ou negociação">
         <select name="status" aria-label="Status">
             <option value="">Todos os status</option>
             <?php foreach (['agendada', 'realizada', 'cancelada', 'remarcada'] as $status): ?>
@@ -35,16 +35,16 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Titulo</th>
+                    <th>Título</th>
                     <th>Data</th>
                     <th>Formato</th>
                     <th>Cliente</th>
                     <th>Especificador</th>
-                    <th>Negociacao</th>
+                    <th>Negociação</th>
                     <th>Status</th>
                     <th>Resultado</th>
                     <th>Vendedor</th>
-                    <th>Acoes</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -99,7 +99,7 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
                     </tr>
                 <?php endforeach; ?>
                 <?php if (empty($reunioes)): ?>
-                    <tr><td colspan="10" class="empty-state">Nenhuma reuniao encontrada.</td></tr>
+                    <tr><td colspan="10" class="empty-state">Nenhuma reunião encontrada.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>

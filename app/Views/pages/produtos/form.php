@@ -45,7 +45,7 @@ $active = array_key_exists('ativo', $produto) ? (int) $produto['ativo'] : 1;
             </div>
 
             <div class="form-field">
-                <label for="preco_unitario">Preco unitario</label>
+                <label for="preco_unitario">Preço unitário</label>
                 <input id="preco_unitario" name="preco_unitario" inputmode="decimal" value="<?= $safe($produto['preco_unitario'] ?? '0.00') ?>" required>
                 <?= $fieldError('preco_unitario') ?>
             </div>
@@ -57,7 +57,7 @@ $active = array_key_exists('ativo', $produto) ? (int) $produto['ativo'] : 1;
             </div>
 
             <div class="form-field form-field--wide">
-                <label for="descricao">Descricao</label>
+                <label for="descricao">Descrição</label>
                 <textarea id="descricao" name="descricao"><?= $safe($produto['descricao'] ?? '') ?></textarea>
             </div>
 

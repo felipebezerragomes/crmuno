@@ -59,8 +59,8 @@ $canEditItems = $isDraft && $canItems;
             <dl class="detail-list">
                 <div><dt>Cliente</dt><dd><?= $safe($orcamento['cliente_nome']) ?></dd></div>
                 <div><dt>Especificador</dt><dd><?= $safe($orcamento['arquiteto_nome']) ?></dd></div>
-                <div><dt>Escritorio</dt><dd><?= $safe($orcamento['escritorio_nome']) ?></dd></div>
-                <div><dt>Negociacao</dt><dd>
+                <div><dt>Escritório</dt><dd><?= $safe($orcamento['escritorio_nome']) ?></dd></div>
+                <div><dt>Negociação</dt><dd>
                     <?php if ($orcamento['negociacao_id']): ?>
                         <a href="/negociacoes/<?= (int) $orcamento['negociacao_id'] ?>"><?= $safe($orcamento['negociacao_titulo']) ?></a>
                     <?php else: ?>
@@ -89,10 +89,10 @@ $canEditItems = $isDraft && $canItems;
         <div class="panel__header"><h2 class="panel__title">Notas</h2></div>
         <div class="panel__body">
             <?php if ($orcamento['condicoes_pagamento']): ?>
-                <p><strong>Condicoes de pagamento:</strong><br><?= nl2br($safe($orcamento['condicoes_pagamento'])) ?></p>
+                <p><strong>Condições de pagamento:</strong><br><?= nl2br($safe($orcamento['condicoes_pagamento'])) ?></p>
             <?php endif; ?>
             <?php if ($orcamento['observacoes']): ?>
-                <p><strong>Observacoes:</strong><br><?= nl2br($safe($orcamento['observacoes'])) ?></p>
+                <p><strong>Observações:</strong><br><?= nl2br($safe($orcamento['observacoes'])) ?></p>
             <?php endif; ?>
             <?php if ($orcamento['motivo_recusa']): ?>
                 <div class="notice">Motivo da recusa: <?= $safe($orcamento['motivo_recusa']) ?></div>
@@ -117,7 +117,7 @@ $canEditItems = $isDraft && $canItems;
                     <th>Unitario</th>
                     <th>Desconto</th>
                     <th>Total</th>
-                    <?php if ($canEditItems): ?><th>Acoes</th><?php endif; ?>
+                    <?php if ($canEditItems): ?><th>Ações</th><?php endif; ?>
                 </tr>
             </thead>
             <tbody>
@@ -210,7 +210,7 @@ $canEditItems = $isDraft && $canItems;
                     <input id="desconto_valor" name="desconto_valor" inputmode="decimal" value="0">
                 </div>
                 <div class="form-field form-field--wide">
-                    <label for="descricao">Descricao</label>
+                    <label for="descricao">Descrição</label>
                     <textarea id="descricao" name="descricao"></textarea>
                 </div>
                 <div class="form-actions">
@@ -222,7 +222,7 @@ $canEditItems = $isDraft && $canItems;
 <?php endif; ?>
 
 <section class="panel">
-    <div class="panel__header"><h2 class="panel__title">Acoes</h2></div>
+    <div class="panel__header"><h2 class="panel__title">Ações</h2></div>
     <div class="panel__body">
         <div class="action-grid">
             <?php if ($isDraft && $canSend): ?>
@@ -235,7 +235,7 @@ $canEditItems = $isDraft && $canItems;
             <?php if ($isSent && $canApprove): ?>
                 <form method="post" action="/orcamentos/<?= (int) $orcamento['id'] ?>/aprovar" class="stack-form">
                     <?= Csrf::field() ?>
-                    <button class="button" type="submit">Aprovar orcamento</button>
+                    <button class="button" type="submit">Aprovar orçamento</button>
                 </form>
             <?php endif; ?>
 
@@ -244,21 +244,21 @@ $canEditItems = $isDraft && $canItems;
                     <?= Csrf::field() ?>
                     <label for="motivo_recusa">Motivo da recusa</label>
                     <input id="motivo_recusa" name="motivo_recusa" required>
-                    <button class="button button--danger" type="submit">Recusar orcamento</button>
+                    <button class="button button--danger" type="submit">Recusar orçamento</button>
                 </form>
             <?php endif; ?>
 
             <?php if (($isDraft || $isSent) && $canCancel): ?>
                 <form method="post" action="/orcamentos/<?= (int) $orcamento['id'] ?>/cancelar" class="stack-form">
                     <?= Csrf::field() ?>
-                    <button class="button button--danger" type="submit">Cancelar orcamento</button>
+                    <button class="button button--danger" type="submit">Cancelar orçamento</button>
                 </form>
             <?php endif; ?>
 
             <?php if ($canDuplicate): ?>
                 <form method="post" action="/orcamentos/<?= (int) $orcamento['id'] ?>/duplicar" class="stack-form">
                     <?= Csrf::field() ?>
-                    <button class="button button--muted" type="submit">Duplicar orcamento</button>
+                    <button class="button button--muted" type="submit">Duplicar orçamento</button>
                 </form>
             <?php endif; ?>
         </div>
@@ -266,16 +266,16 @@ $canEditItems = $isDraft && $canItems;
 </section>
 
 <section class="panel">
-    <div class="panel__header"><h2 class="panel__title">Historico comercial</h2></div>
+    <div class="panel__header"><h2 class="panel__title">Histórico comercial</h2></div>
     <div class="table-wrap">
         <table class="data-table">
             <thead>
                 <tr>
                     <th>Data</th>
                     <th>Evento</th>
-                    <th>Titulo</th>
-                    <th>Descricao</th>
-                    <th>Usuario</th>
+                    <th>Título</th>
+                    <th>Descrição</th>
+                    <th>Usuário</th>
                 </tr>
             </thead>
             <tbody>
@@ -289,7 +289,7 @@ $canEditItems = $isDraft && $canItems;
                     </tr>
                 <?php endforeach; ?>
                 <?php if (empty($historicos)): ?>
-                    <tr><td colspan="5" class="empty-state">Nenhum historico registrado.</td></tr>
+                    <tr><td colspan="5" class="empty-state">Nenhum histórico registrado.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>

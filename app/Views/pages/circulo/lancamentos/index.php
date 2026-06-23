@@ -6,17 +6,17 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
 $date = static fn ($value, string $format = 'd/m/Y H:i'): string => $value ? date($format, strtotime((string) $value)) : '-';
 ?>
 <section class="page-header">
-    <div><h1>Lancamentos do Circulo</h1><p>Ledger de creditos, debitos, ajustes, estornos e expiracoes.</p></div>
-    <?php if ($canCreate): ?><a class="button" href="/circulo/lancamentos/novo">Novo lancamento</a><?php endif; ?>
+    <div><h1>Lançamentos do Círculo</h1><p>Ledger de créditos, débitos, ajustes, estornos e expirações.</p></div>
+    <?php if ($canCreate): ?><a class="button" href="/circulo/lancamentos/novo">Novo lançamento</a><?php endif; ?>
 </section>
 <section class="toolbar"><form method="get" action="/circulo/lancamentos" class="search-form search-form--wide">
-    <input name="q" value="<?= $safe($filters['q'] ?? '') ?>" placeholder="Buscar participante ou descricao">
-    <select name="entidade_tipo"><option value="">Todos os participantes</option><option value="arquiteto" <?= ($filters['entidade_tipo'] ?? '') === 'arquiteto' ? 'selected' : '' ?>>Especificadores</option><option value="escritorio" <?= ($filters['entidade_tipo'] ?? '') === 'escritorio' ? 'selected' : '' ?>>Escritorios</option></select>
+    <input name="q" value="<?= $safe($filters['q'] ?? '') ?>" placeholder="Buscar participante ou descrição">
+    <select name="entidade_tipo"><option value="">Todos os participantes</option><option value="arquiteto" <?= ($filters['entidade_tipo'] ?? '') === 'arquiteto' ? 'selected' : '' ?>>Especificadores</option><option value="escritorio" <?= ($filters['entidade_tipo'] ?? '') === 'escritorio' ? 'selected' : '' ?>>Escritórios</option></select>
     <select name="tipo"><option value="">Todos os tipos</option><?php foreach (['credito', 'debito', 'ajuste', 'estorno', 'expiracao'] as $type): ?><option value="<?= $type ?>" <?= ($filters['tipo'] ?? '') === $type ? 'selected' : '' ?>><?= $type ?></option><?php endforeach; ?></select>
     <button class="button button--muted" type="submit">Filtrar</button>
 </form></section>
 <section class="panel"><div class="table-wrap"><table class="data-table">
-    <thead><tr><th>Data</th><th>Entidade</th><th>Vendedor</th><th>Tipo</th><th>Origem</th><th>Regra</th><th>Descricao</th><th>Pontos</th><th>Vencimento</th><th>Status</th><th>Acoes</th></tr></thead>
+    <thead><tr><th>Data</th><th>Entidade</th><th>Vendedor</th><th>Tipo</th><th>Origem</th><th>Regra</th><th>Descrição</th><th>Pontos</th><th>Vencimento</th><th>Status</th><th>Ações</th></tr></thead>
     <tbody>
         <?php foreach ($lancamentos as $launch): ?>
             <?php $origin = trim((string) ($launch['origem'] ?? '') . (!empty($launch['origem_tipo']) ? ' / ' . $launch['origem_tipo'] . '#' . (int) $launch['origem_id'] : '')); ?>
@@ -36,6 +36,6 @@ $date = static fn ($value, string $format = 'd/m/Y H:i'): string => $value ? dat
                 </td>
             </tr>
         <?php endforeach; ?>
-        <?php if (empty($lancamentos)): ?><tr><td colspan="11" class="empty-state">Nenhum lancamento encontrado.</td></tr><?php endif; ?>
+        <?php if (empty($lancamentos)): ?><tr><td colspan="11" class="empty-state">Nenhum lançamento encontrado.</td></tr><?php endif; ?>
     </tbody>
 </table></div></section>

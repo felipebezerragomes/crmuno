@@ -25,7 +25,7 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
                 <div class="info-item__value"><?= $safe($usuario['papel'] ?? null) ?></div>
             </div>
             <div class="info-item">
-                <div class="info-item__label">Ultimo login</div>
+                <div class="info-item__label">Último login</div>
                 <div class="info-item__value"><?= $safe($usuario['ultimo_login_em'] ?? null) ?></div>
             </div>
             <div class="info-item">

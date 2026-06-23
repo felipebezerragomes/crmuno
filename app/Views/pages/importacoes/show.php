@@ -3,7 +3,7 @@
 $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'), ENT_QUOTES, 'UTF-8');
 $labels = [
     'vendedores' => 'Vendedores',
-    'escritorios' => 'Escritorios',
+    'escritorios' => 'Escritórios',
     'arquitetos' => 'Especificadores',
     'clientes' => 'Clientes',
     'produtos' => 'Produtos',
@@ -24,7 +24,7 @@ $jsonText = static function ($json) use ($safe): string {
 ?>
 <section class="page-header">
     <div>
-        <h1>Importacao #<?= (int) $importacao['id'] ?></h1>
+        <h1>Importação #<?= (int) $importacao['id'] ?></h1>
         <p><?= $safe($labels[$importacao['tipo']] ?? $importacao['tipo']) ?> &middot; <?= $safe($importacao['nome_arquivo_original']) ?></p>
     </div>
     <a class="button button--muted" href="/importacoes">Voltar</a>

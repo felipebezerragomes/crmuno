@@ -25,7 +25,7 @@ class ImportacaoController
         Permission::requireAny(['importacoes.view_all', 'importacoes.view_own']);
 
         Response::view('pages/importacoes/index', [
-            'title' => 'Importacoes',
+            'title' => 'Importações',
             'importacoes' => $this->service->all(),
             'canCreate' => Permission::can('importacoes.create') || Permission::can('importacoes.create_own'),
         ]);
@@ -71,7 +71,7 @@ class ImportacaoController
             ? 'pages/importacoes/preview'
             : 'pages/importacoes/show';
 
-        Response::view($view, array_merge(['title' => 'Importacao #' . (int) $data['importacao']['id']], $data));
+        Response::view($view, array_merge(['title' => 'Importação #' . (int) $data['importacao']['id']], $data));
     }
 
     public function confirm(Request $request): void
@@ -138,7 +138,7 @@ class ImportacaoController
     private function renderForm(array $input, array $errors, int $status = 200): void
     {
         Response::view('pages/importacoes/form', array_merge([
-            'title' => 'Nova importacao',
+            'title' => 'Nova importação',
             'input' => $input,
             'errors' => $errors,
         ], $this->service->options()), $status);

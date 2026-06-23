@@ -8,13 +8,13 @@ $money = static fn ($value): string => 'R$ ' . number_format((float) ($value ?? 
 <section class="page-header">
     <div>
         <h1>Funil</h1>
-        <p>Negociacoes organizadas por etapa comercial.</p>
+        <p>Negociações organizadas por etapa comercial.</p>
     </div>
     <div class="actions">
         <?php if ($canManageEtapas): ?>
             <a class="button button--muted" href="/funil/etapas">Etapas</a>
         <?php endif; ?>
-        <a class="button" href="/negociacoes/nova">Nova negociacao</a>
+        <a class="button" href="/negociacoes/nova">Nova negociação</a>
     </div>
 </section>
 
@@ -55,7 +55,7 @@ $money = static fn ($value): string => 'R$ ' . number_format((float) ($value ?? 
                         <span class="stage-dot" style="--stage-color: <?= $safe($etapa['cor'] ?? '#1c1b19') ?>"></span>
                         <?= $safe($etapa['nome']) ?>
                     </h2>
-                    <p><?= count($negociacoes) ?> negociacao<?= count($negociacoes) === 1 ? '' : 'es' ?></p>
+                    <p><?= count($negociacoes) ?> <?= count($negociacoes) === 1 ? 'negociação' : 'negociações' ?></p>
                 </div>
                 <strong><?= $safe($money($column['valor'])) ?></strong>
             </header>
@@ -106,7 +106,7 @@ $money = static fn ($value): string => 'R$ ' . number_format((float) ($value ?? 
                 <?php endforeach; ?>
 
                 <?php if (empty($negociacoes)): ?>
-                    <div class="empty-state">Sem negociacoes nesta etapa.</div>
+                    <div class="empty-state">Sem negociações nesta etapa.</div>
                 <?php endif; ?>
             </div>
         </article>

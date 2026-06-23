@@ -8,7 +8,7 @@ $money = static fn ($value): string => 'R$ ' . number_format((float) ($value ?? 
 <section class="page-header">
     <div>
         <h1>Produtos</h1>
-        <p>Catalogo usado nos itens de orcamento.</p>
+        <p>Catálogo usado nos itens de orçamento.</p>
     </div>
     <?php if ($canManage): ?>
         <a class="button" href="/produtos/novo">Novo produto</a>
@@ -31,9 +31,9 @@ $money = static fn ($value): string => 'R$ ' . number_format((float) ($value ?? 
                     <th>Nome</th>
                     <th>Categoria</th>
                     <th>Unidade</th>
-                    <th>Preco unitario</th>
+                    <th>Preço unitário</th>
                     <th>Status</th>
-                    <?php if ($canManage): ?><th>Acoes</th><?php endif; ?>
+                    <?php if ($canManage): ?><th>Ações</th><?php endif; ?>
                 </tr>
             </thead>
             <tbody>

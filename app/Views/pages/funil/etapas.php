@@ -7,7 +7,7 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
 <section class="page-header">
     <div>
         <h1>Etapas do funil</h1>
-        <p>Ordem, cor e ativacao das etapas comerciais.</p>
+        <p>Ordem, cor e ativação das etapas comerciais.</p>
     </div>
     <div class="actions">
         <a class="button button--muted" href="/funil">Voltar ao funil</a>
@@ -22,11 +22,11 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
                 <tr>
                     <th>Ordem</th>
                     <th>Etapa</th>
-                    <th>Codigo</th>
+                    <th>Código</th>
                     <th>Cor</th>
                     <th>Fixa</th>
                     <th>Status</th>
-                    <th>Acoes</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -39,7 +39,7 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
                             <span class="color-chip" style="--stage-color: <?= $safe($etapa['cor'] ?? '#1c1b19') ?>"></span>
                             <?= $safe($etapa['cor']) ?>
                         </td>
-                        <td><?= (int) $etapa['fixa'] === 1 ? 'Sim' : 'Nao' ?></td>
+                        <td><?= (int) $etapa['fixa'] === 1 ? 'Sim' : 'Não' ?></td>
                         <td>
                             <span class="badge <?= (int) $etapa['ativo'] === 1 ? 'badge--success' : 'badge--danger' ?>">
                                 <?= (int) $etapa['ativo'] === 1 ? 'Ativa' : 'Inativa' ?>

@@ -64,7 +64,7 @@ $atividadesRealizadas = array_values(array_filter($atividades ?? [], static fn (
             <dl class="detail-list">
                 <div><dt>Cliente</dt><dd><?= $safe($negociacao['cliente_nome']) ?></dd></div>
                 <div><dt>Especificador</dt><dd><?= $safe($negociacao['arquiteto_nome']) ?></dd></div>
-                <div><dt>Escritorio</dt><dd><?= $safe($negociacao['escritorio_nome']) ?></dd></div>
+                <div><dt>Escritório</dt><dd><?= $safe($negociacao['escritorio_nome']) ?></dd></div>
                 <div><dt>Vendedor</dt><dd><?= $safe($negociacao['vendedor_nome']) ?></dd></div>
             </dl>
         </div>
@@ -77,7 +77,7 @@ $atividadesRealizadas = array_values(array_filter($atividades ?? [], static fn (
         <div class="panel__body">
             <dl class="detail-list">
                 <div><dt>Abertura</dt><dd><?= $safe($negociacao['data_abertura']) ?></dd></div>
-                <div><dt>Previsao</dt><dd><?= $safe($negociacao['data_previsao_fechamento']) ?></dd></div>
+                <div><dt>Previsão</dt><dd><?= $safe($negociacao['data_previsao_fechamento']) ?></dd></div>
                 <div><dt>Encerramento</dt><dd><?= $safe($negociacao['encerrada_em']) ?></dd></div>
                 <div><dt>Origem</dt><dd><?= $safe($negociacao['origem']) ?></dd></div>
             </dl>
@@ -112,11 +112,11 @@ $atividadesRealizadas = array_values(array_filter($atividades ?? [], static fn (
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Titulo</th>
+                    <th>Título</th>
                     <th>Tipo</th>
                     <th>Prioridade</th>
                     <th>Prevista</th>
-                    <th>Acoes</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -165,10 +165,10 @@ $atividadesRealizadas = array_values(array_filter($atividades ?? [], static fn (
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Titulo</th>
+                    <th>Título</th>
                     <th>Tipo</th>
                     <th>Realizada em</th>
-                    <th>Descricao</th>
+                    <th>Descrição</th>
                 </tr>
             </thead>
             <tbody>
@@ -190,7 +190,7 @@ $atividadesRealizadas = array_values(array_filter($atividades ?? [], static fn (
 
 <section class="panel">
     <div class="panel__header">
-        <h2 class="panel__title">Tentativas de reuniao</h2>
+        <h2 class="panel__title">Tentativas de reunião</h2>
         <?php if ($canCreateTentativa): ?>
             <a class="button button--small" href="/negociacoes/<?= (int) $negociacao['id'] ?>/tentativas-reuniao/nova">Nova tentativa</a>
         <?php endif; ?>
@@ -203,7 +203,7 @@ $atividadesRealizadas = array_values(array_filter($atividades ?? [], static fn (
                     <th>Meio</th>
                     <th>Resposta</th>
                     <th>Objetivo</th>
-                    <th>Observacoes</th>
+                    <th>Observações</th>
                 </tr>
             </thead>
             <tbody>
@@ -226,21 +226,21 @@ $atividadesRealizadas = array_values(array_filter($atividades ?? [], static fn (
 
 <section class="panel">
     <div class="panel__header">
-        <h2 class="panel__title">Reunioes</h2>
+        <h2 class="panel__title">Reuniões</h2>
         <?php if ($canCreateReuniao): ?>
-            <a class="button button--small" href="/negociacoes/<?= (int) $negociacao['id'] ?>/reunioes/nova">Agendar reuniao</a>
+            <a class="button button--small" href="/negociacoes/<?= (int) $negociacao['id'] ?>/reunioes/nova">Agendar reunião</a>
         <?php endif; ?>
     </div>
     <div class="table-wrap">
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Titulo</th>
+                    <th>Título</th>
                     <th>Data</th>
                     <th>Formato</th>
                     <th>Status</th>
                     <th>Resultado</th>
-                    <th>Acoes</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -275,7 +275,7 @@ $atividadesRealizadas = array_values(array_filter($atividades ?? [], static fn (
                     </tr>
                 <?php endforeach; ?>
                 <?php if (empty($reunioes)): ?>
-                    <tr><td colspan="6" class="empty-state">Nenhuma reuniao registrada.</td></tr>
+                    <tr><td colspan="6" class="empty-state">Nenhuma reunião registrada.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>
@@ -284,21 +284,21 @@ $atividadesRealizadas = array_values(array_filter($atividades ?? [], static fn (
 
 <section class="panel">
     <div class="panel__header">
-        <h2 class="panel__title">Orcamentos</h2>
+        <h2 class="panel__title">Orçamentos</h2>
         <?php if ($canCreateOrcamento): ?>
-            <a class="button button--small" href="/negociacoes/<?= (int) $negociacao['id'] ?>/orcamentos/novo">Novo orcamento</a>
+            <a class="button button--small" href="/negociacoes/<?= (int) $negociacao['id'] ?>/orcamentos/novo">Novo orçamento</a>
         <?php endif; ?>
     </div>
     <div class="table-wrap">
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Numero</th>
-                    <th>Titulo</th>
+                    <th>Número</th>
+                    <th>Título</th>
                     <th>Data</th>
                     <th>Status</th>
                     <th>Total</th>
-                    <th>Acoes</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -317,7 +317,7 @@ $atividadesRealizadas = array_values(array_filter($atividades ?? [], static fn (
                     </tr>
                 <?php endforeach; ?>
                 <?php if (empty($orcamentos)): ?>
-                    <tr><td colspan="6" class="empty-state">Nenhum orcamento registrado.</td></tr>
+                    <tr><td colspan="6" class="empty-state">Nenhum orçamento registrado.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>
@@ -326,7 +326,7 @@ $atividadesRealizadas = array_values(array_filter($atividades ?? [], static fn (
 
 <section class="panel">
     <div class="panel__header">
-        <h2 class="panel__title">Historico comercial</h2>
+        <h2 class="panel__title">Histórico comercial</h2>
     </div>
     <div class="table-wrap">
         <table class="data-table">
@@ -334,9 +334,9 @@ $atividadesRealizadas = array_values(array_filter($atividades ?? [], static fn (
                 <tr>
                     <th>Data</th>
                     <th>Evento</th>
-                    <th>Titulo</th>
-                    <th>Descricao</th>
-                    <th>Usuario</th>
+                    <th>Título</th>
+                    <th>Descrição</th>
+                    <th>Usuário</th>
                 </tr>
             </thead>
             <tbody>
@@ -350,7 +350,7 @@ $atividadesRealizadas = array_values(array_filter($atividades ?? [], static fn (
                     </tr>
                 <?php endforeach; ?>
                 <?php if (empty($historicos)): ?>
-                    <tr><td colspan="5" class="empty-state">Nenhum historico registrado.</td></tr>
+                    <tr><td colspan="5" class="empty-state">Nenhum histórico registrado.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>
@@ -359,7 +359,7 @@ $atividadesRealizadas = array_values(array_filter($atividades ?? [], static fn (
 
 <section class="panel">
     <div class="panel__header">
-        <h2 class="panel__title">Acoes</h2>
+        <h2 class="panel__title">Ações</h2>
     </div>
     <div class="panel__body">
         <div class="action-grid">
@@ -395,7 +395,7 @@ $atividadesRealizadas = array_values(array_filter($atividades ?? [], static fn (
             <?php if (!$isOpen && $canReopen): ?>
                 <form method="post" action="/negociacoes/<?= (int) $negociacao['id'] ?>/reabrir" class="stack-form">
                     <?= Csrf::field() ?>
-                    <button class="button" type="submit">Reabrir negociacao</button>
+                    <button class="button" type="submit">Reabrir negociação</button>
                 </form>
             <?php endif; ?>
         </div>

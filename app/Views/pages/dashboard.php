@@ -6,12 +6,12 @@ $role = $user['papel'] ?? '';
 ?>
 <section class="page-header">
     <h1>Dashboard</h1>
-    <p>Visao geral da base comercial e do acesso do usuario logado.</p>
+    <p>Visão geral da base comercial e do acesso do usuário logado.</p>
 </section>
 
 <section class="panel">
     <div class="panel__header">
-        <h2 class="panel__title">Usuario logado</h2>
+        <h2 class="panel__title">Usuário logado</h2>
     </div>
     <div class="panel__body">
         <div class="info-grid">
@@ -47,7 +47,7 @@ $role = $user['papel'] ?? '';
                     <strong><?= $safe($counts['vendedores'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/escritorios">
-                    <span>Escritorios ativos</span>
+                    <span>Escritórios ativos</span>
                     <strong><?= $safe($counts['escritorios'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/arquitetos">
@@ -59,7 +59,7 @@ $role = $user['papel'] ?? '';
                     <strong><?= $safe($counts['clientes'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/funil">
-                    <span>Negociacoes abertas</span>
+                    <span>Negociações abertas</span>
                     <strong><?= $safe($counts['negociacoes_abertas'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/negociacoes?status=aberta">
@@ -83,11 +83,11 @@ $role = $user['papel'] ?? '';
                     <strong><?= $safe($counts['atividades_vencidas'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/reunioes?status=agendada">
-                    <span>Reunioes agendadas</span>
+                    <span>Reuniões agendadas</span>
                     <strong><?= $safe($counts['reunioes_agendadas'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/reunioes?status=realizada">
-                    <span>Reunioes realizadas</span>
+                    <span>Reuniões realizadas</span>
                     <strong><?= $safe($counts['reunioes_realizadas'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/tentativas-reuniao">
@@ -95,19 +95,19 @@ $role = $user['papel'] ?? '';
                     <strong><?= $safe($counts['tentativas_7_dias'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/orcamentos?status=rascunho">
-                    <span>Orcamentos rascunho</span>
+                    <span>Orçamentos rascunho</span>
                     <strong><?= $safe($counts['orcamentos_rascunhos'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/orcamentos?status=enviado">
-                    <span>Orcamentos enviados</span>
+                    <span>Orçamentos enviados</span>
                     <strong><?= $safe($counts['orcamentos_enviados'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/orcamentos?status=aprovado">
-                    <span>Orcamentos aprovados</span>
+                    <span>Orçamentos aprovados</span>
                     <strong><?= $safe($counts['orcamentos_aprovados'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/orcamentos?status=recusado">
-                    <span>Orcamentos recusados</span>
+                    <span>Orçamentos recusados</span>
                     <strong><?= $safe($counts['orcamentos_recusados'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/orcamentos?status=enviado">
@@ -115,7 +115,7 @@ $role = $user['papel'] ?? '';
                     <strong class="metric-card__money"><?= $safe($money($counts['orcamentos_valor_enviado'] ?? 0)) ?></strong>
                 </a>
                 <a class="metric-card" href="/orcamentos?status=aprovado">
-                    <span>Aprovado no mes</span>
+                    <span>Aprovado no mês</span>
                     <strong class="metric-card__money"><?= $safe($money($counts['orcamentos_valor_aprovado_mes'] ?? 0)) ?></strong>
                 </a>
                 <a class="metric-card" href="/eventos?status=agendado">
@@ -139,7 +139,7 @@ $role = $user['papel'] ?? '';
                     <strong><?= $safe($counts['eventos_convites_confirmados'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/eventos">
-                    <span>Presencas confirmadas</span>
+                    <span>Presenças confirmadas</span>
                     <strong><?= $safe($counts['eventos_presencas_confirmadas'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/eventos">
@@ -155,11 +155,11 @@ $role = $user['papel'] ?? '';
                     <strong><?= $safe($counts['circulo_participantes'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/circulo/ranking">
-                    <span>Pontos validos</span>
+                    <span>Pontos válidos</span>
                     <strong><?= $safe($counts['circulo_pontos_validos'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/circulo/lancamentos">
-                    <span>Lancamentos no mes</span>
+                    <span>Lançamentos no mês</span>
                     <strong><?= $safe($counts['circulo_lancamentos_mes'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/circulo/ranking/arquitetos">
@@ -167,19 +167,19 @@ $role = $user['papel'] ?? '';
                     <strong><?= $safe($counts['circulo_top_arquiteto'] ?? '-') ?></strong>
                 </a>
                 <a class="metric-card" href="/circulo/ranking/escritorios">
-                    <span>Top escritorio</span>
+                    <span>Top escritório</span>
                     <strong><?= $safe($counts['circulo_top_escritorio'] ?? '-') ?></strong>
                 </a>
                 <a class="metric-card" href="/importacoes">
-                    <span>Importacoes no mes</span>
+                    <span>Importações no mês</span>
                     <strong><?= $safe($counts['importacoes_mes'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/importacoes">
-                    <span>Importacoes com erro</span>
+                    <span>Importações com erro</span>
                     <strong><?= $safe($counts['importacoes_com_erro'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/importacoes">
-                    <span>Linhas importadas no mes</span>
+                    <span>Linhas importadas no mês</span>
                     <strong><?= $safe($counts['importacoes_linhas_mes'] ?? 0) ?></strong>
                 </a>
             </div>
@@ -193,7 +193,7 @@ $role = $user['papel'] ?? '';
         <div class="panel__body">
             <div class="metric-grid">
                 <a class="metric-card" href="/escritorios">
-                    <span>Escritorios</span>
+                    <span>Escritórios</span>
                     <strong><?= $safe($counts['escritorios'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/arquitetos">
@@ -205,7 +205,7 @@ $role = $user['papel'] ?? '';
                     <strong><?= $safe($counts['clientes'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/funil">
-                    <span>Negociacoes abertas</span>
+                    <span>Negociações abertas</span>
                     <strong><?= $safe($counts['negociacoes_abertas'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/negociacoes?status=aberta">
@@ -229,11 +229,11 @@ $role = $user['papel'] ?? '';
                     <strong><?= $safe($counts['atividades_vencidas'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/reunioes?status=agendada">
-                    <span>Reunioes agendadas</span>
+                    <span>Reuniões agendadas</span>
                     <strong><?= $safe($counts['reunioes_agendadas'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/reunioes?status=realizada">
-                    <span>Reunioes realizadas</span>
+                    <span>Reuniões realizadas</span>
                     <strong><?= $safe($counts['reunioes_realizadas'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/tentativas-reuniao">
@@ -241,15 +241,15 @@ $role = $user['papel'] ?? '';
                     <strong><?= $safe($counts['tentativas_7_dias'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/orcamentos?status=rascunho">
-                    <span>Orcamentos rascunho</span>
+                    <span>Orçamentos rascunho</span>
                     <strong><?= $safe($counts['orcamentos_rascunhos'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/orcamentos?status=enviado">
-                    <span>Orcamentos enviados</span>
+                    <span>Orçamentos enviados</span>
                     <strong><?= $safe($counts['orcamentos_enviados'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/orcamentos?status=aprovado">
-                    <span>Orcamentos aprovados</span>
+                    <span>Orçamentos aprovados</span>
                     <strong><?= $safe($counts['orcamentos_aprovados'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/orcamentos?status=enviado">
@@ -257,7 +257,7 @@ $role = $user['papel'] ?? '';
                     <strong class="metric-card__money"><?= $safe($money($counts['orcamentos_valor_enviado'] ?? 0)) ?></strong>
                 </a>
                 <a class="metric-card" href="/orcamentos?status=aprovado">
-                    <span>Aprovado no mes</span>
+                    <span>Aprovado no mês</span>
                     <strong class="metric-card__money"><?= $safe($money($counts['orcamentos_valor_aprovado_mes'] ?? 0)) ?></strong>
                 </a>
                 <a class="metric-card" href="/eventos?status=agendado">
@@ -281,7 +281,7 @@ $role = $user['papel'] ?? '';
                     <strong><?= $safe($counts['eventos_convites_confirmados'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/eventos">
-                    <span>Presencas confirmadas</span>
+                    <span>Presenças confirmadas</span>
                     <strong><?= $safe($counts['eventos_presencas_confirmadas'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/eventos">
@@ -297,11 +297,11 @@ $role = $user['papel'] ?? '';
                     <strong><?= $safe($counts['circulo_participantes'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/circulo/ranking">
-                    <span>Pontos validos</span>
+                    <span>Pontos válidos</span>
                     <strong><?= $safe($counts['circulo_pontos_validos'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/circulo/lancamentos">
-                    <span>Lancamentos no mes</span>
+                    <span>Lançamentos no mês</span>
                     <strong><?= $safe($counts['circulo_lancamentos_mes'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/circulo/ranking/arquitetos">
@@ -309,19 +309,19 @@ $role = $user['papel'] ?? '';
                     <strong><?= $safe($counts['circulo_top_arquiteto'] ?? '-') ?></strong>
                 </a>
                 <a class="metric-card" href="/circulo/ranking/escritorios">
-                    <span>Top escritorio</span>
+                    <span>Top escritório</span>
                     <strong><?= $safe($counts['circulo_top_escritorio'] ?? '-') ?></strong>
                 </a>
                 <a class="metric-card" href="/importacoes">
-                    <span>Importacoes no mes</span>
+                    <span>Importações no mês</span>
                     <strong><?= $safe($counts['importacoes_mes'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/importacoes">
-                    <span>Importacoes com erro</span>
+                    <span>Importações com erro</span>
                     <strong><?= $safe($counts['importacoes_com_erro'] ?? 0) ?></strong>
                 </a>
                 <a class="metric-card" href="/importacoes">
-                    <span>Linhas importadas no mes</span>
+                    <span>Linhas importadas no mês</span>
                     <strong><?= $safe($counts['importacoes_linhas_mes'] ?? 0) ?></strong>
                 </a>
             </div>
@@ -330,17 +330,17 @@ $role = $user['papel'] ?? '';
 <?php else: ?>
     <section class="panel">
         <div class="panel__header">
-            <h2 class="panel__title">Area do especificador</h2>
+            <h2 class="panel__title">Área do especificador</h2>
         </div>
         <div class="panel__body">
-            <div class="notice">Area do especificador em construcao. Nesta etapa, o acesso fica limitado ao dashboard e perfil.</div>
+            <div class="notice">Área do especificador em construção. Nesta etapa, o acesso fica limitado ao dashboard e perfil.</div>
         </div>
     </section>
 <?php endif; ?>
 
 <section class="panel">
     <div class="panel__header">
-        <h2 class="panel__title">Diagnostico local</h2>
+        <h2 class="panel__title">Diagnóstico local</h2>
     </div>
     <div class="panel__body">
         <ul class="status-list">
@@ -349,13 +349,13 @@ $role = $user['papel'] ?? '';
                 <span class="badge badge--success">Ativo</span>
             </li>
             <li>
-                <span>Extensao PDO MySQL</span>
+                <span>Extensão PDO MySQL</span>
                 <span class="badge <?= !empty($diagnostics['pdo_mysql']) ? 'badge--success' : 'badge--danger' ?>">
                     <?= !empty($diagnostics['pdo_mysql']) ? 'Ativa' : 'Inativa' ?>
                 </span>
             </li>
             <li>
-                <span>Conexao com banco</span>
+                <span>Conexão com banco</span>
                 <span class="badge <?= !empty($diagnostics['database']) ? 'badge--success' : 'badge--danger' ?>">
                     <?= !empty($diagnostics['database']) ? 'Conectado' : 'Falhou' ?>
                 </span>

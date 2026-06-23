@@ -21,7 +21,7 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
                     <th>E-mail</th>
                     <th>Telefone</th>
                     <th>Status</th>
-                    <th>Acoes</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>

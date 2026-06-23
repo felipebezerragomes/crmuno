@@ -23,7 +23,7 @@ class CirculoController
     public function index(): void
     {
         Permission::requireAny(['circulo.dashboard.view_all', 'circulo.dashboard.view_own']);
-        Response::view('pages/circulo/dashboard', array_merge(['title' => 'Circulo Muno'], $this->service->dashboard()));
+        Response::view('pages/circulo/dashboard', array_merge(['title' => 'Círculo Munó'], $this->service->dashboard()));
     }
 
     public function ranking(): void

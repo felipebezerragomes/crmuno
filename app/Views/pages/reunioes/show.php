@@ -37,7 +37,7 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
                 <div class="info-item__value"><?= $safe($reuniao['vendedor_nome']) ?></div>
             </div>
             <div class="info-item">
-                <div class="info-item__label">Negociacao</div>
+                <div class="info-item__label">Negociação</div>
                 <div class="info-item__value">
                     <?php if ($reuniao['negociacao_id']): ?>
                         <a href="/negociacoes/<?= (int) $reuniao['negociacao_id'] ?>"><?= $safe($reuniao['negociacao_titulo']) ?></a>
@@ -57,7 +57,7 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
             <dl class="detail-list">
                 <div><dt>Cliente</dt><dd><?= $safe($reuniao['cliente_nome']) ?></dd></div>
                 <div><dt>Especificador</dt><dd><?= $safe($reuniao['arquiteto_nome']) ?></dd></div>
-                <div><dt>Escritorio</dt><dd><?= $safe($reuniao['escritorio_nome']) ?></dd></div>
+                <div><dt>Escritório</dt><dd><?= $safe($reuniao['escritorio_nome']) ?></dd></div>
                 <div><dt>Local</dt><dd><?= $safe($reuniao['local']) ?></dd></div>
                 <div><dt>Link</dt><dd><?= $reuniao['link'] ? '<a href="' . $safe($reuniao['link']) . '">' . $safe($reuniao['link']) . '</a>' : $safe(null) ?></dd></div>
             </dl>
@@ -68,9 +68,9 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
         <div class="panel__header"><h2 class="panel__title">Notas</h2></div>
         <div class="panel__body">
             <dl class="detail-list">
-                <div><dt>Descricao</dt><dd><?= nl2br($safe($reuniao['descricao'])) ?></dd></div>
+                <div><dt>Descrição</dt><dd><?= nl2br($safe($reuniao['descricao'])) ?></dd></div>
                 <div><dt>Resumo</dt><dd><?= nl2br($safe($reuniao['resumo'])) ?></dd></div>
-                <div><dt>Proximos passos</dt><dd><?= nl2br($safe($reuniao['proximos_passos'])) ?></dd></div>
+                <div><dt>Próximos passos</dt><dd><?= nl2br($safe($reuniao['proximos_passos'])) ?></dd></div>
             </dl>
         </div>
     </article>
@@ -78,7 +78,7 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
 
 <?php if (!in_array($reuniao['status'], ['realizada', 'cancelada'], true)): ?>
     <section class="panel">
-        <div class="panel__header"><h2 class="panel__title">Acoes</h2></div>
+        <div class="panel__header"><h2 class="panel__title">Ações</h2></div>
         <div class="panel__body">
             <div class="action-grid">
                 <form method="post" action="/reunioes/<?= (int) $reuniao['id'] ?>/realizar" class="stack-form">
@@ -104,7 +104,7 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
                     <?php if ($reuniao['negociacao_id']): ?>
                         <input type="hidden" name="negociacao_id" value="<?= (int) $reuniao['negociacao_id'] ?>">
                     <?php endif; ?>
-                    <button class="button button--danger" type="submit">Cancelar reuniao</button>
+                    <button class="button button--danger" type="submit">Cancelar reunião</button>
                 </form>
             </div>
         </div>
