@@ -9,6 +9,13 @@ $decimal = static fn ($value): string => number_format((float) ($value ?? 0), 2,
 $isDraft = ($orcamento['status'] ?? '') === 'rascunho';
 $isSent = ($orcamento['status'] ?? '') === 'enviado';
 $canEditItems = $isDraft && $canItems;
+$statusLabels = [
+    'rascunho' => 'Em elaboração',
+    'enviado' => 'Emitido',
+    'aprovado' => 'Venda / aprovado',
+    'recusado' => 'Recusado',
+    'cancelado' => 'Cancelado',
+];
 ?>
 <section class="page-header">
     <div>
@@ -27,7 +34,7 @@ $canEditItems = $isDraft && $canItems;
     <div class="panel__header">
         <h2 class="panel__title"><?= $safe($orcamento['titulo'] ?: 'Resumo') ?></h2>
         <span class="badge <?= $orcamento['status'] === 'aprovado' ? 'badge--success' : (in_array($orcamento['status'], ['recusado', 'cancelado'], true) ? 'badge--danger' : '') ?>">
-            <?= $safe($orcamento['status']) ?>
+            <?= $safe($statusLabels[$orcamento['status']] ?? $orcamento['status']) ?>
         </span>
     </div>
     <div class="panel__body">
@@ -228,7 +235,7 @@ $canEditItems = $isDraft && $canItems;
             <?php if ($isDraft && $canSend): ?>
                 <form method="post" action="/orcamentos/<?= (int) $orcamento['id'] ?>/enviar" class="stack-form">
                     <?= Csrf::field() ?>
-                    <button class="button" type="submit">Marcar como enviado</button>
+                    <button class="button" type="submit">Marcar como emitido</button>
                 </form>
             <?php endif; ?>
 

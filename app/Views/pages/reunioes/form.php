@@ -12,6 +12,8 @@ $dt = static function ($value): string {
 };
 $redirectToNegociacao = str_starts_with($action, '/negociacoes/');
 $active = array_key_exists('ativo', $reuniao) ? (int) $reuniao['ativo'] : 1;
+$statusLabels = ['agendada' => 'Agendada', 'realizada' => 'Realizada', 'cancelada' => 'Cancelada', 'remarcada' => 'Remarcada'];
+$resultLabels = ['pendente' => 'Pendente', 'produtiva' => 'Produtiva', 'sem_avanco' => 'Sem avanço', 'reagendar' => 'Reagendar', 'oportunidade' => 'Oportunidade', 'outro' => 'Outro'];
 ?>
 <section class="page-header">
     <div>
@@ -128,7 +130,7 @@ $active = array_key_exists('ativo', $reuniao) ? (int) $reuniao['ativo'] : 1;
                 <label for="status">Status</label>
                 <select id="status" name="status">
                     <?php foreach (['agendada', 'realizada', 'cancelada', 'remarcada'] as $statusOption): ?>
-                        <option value="<?= $safe($statusOption) ?>" <?= ($reuniao['status'] ?? 'agendada') === $statusOption ? 'selected' : '' ?>><?= $safe($statusOption) ?></option>
+                        <option value="<?= $safe($statusOption) ?>" <?= ($reuniao['status'] ?? 'agendada') === $statusOption ? 'selected' : '' ?>><?= $safe($statusLabels[$statusOption]) ?></option>
                     <?php endforeach; ?>
                 </select>
                 <?= $fieldError('status') ?>
@@ -138,7 +140,7 @@ $active = array_key_exists('ativo', $reuniao) ? (int) $reuniao['ativo'] : 1;
                 <label for="resultado">Resultado</label>
                 <select id="resultado" name="resultado">
                     <?php foreach (['pendente', 'produtiva', 'sem_avanco', 'reagendar', 'oportunidade', 'outro'] as $resultado): ?>
-                        <option value="<?= $safe($resultado) ?>" <?= ($reuniao['resultado'] ?? 'pendente') === $resultado ? 'selected' : '' ?>><?= $safe($resultado) ?></option>
+                        <option value="<?= $safe($resultado) ?>" <?= ($reuniao['resultado'] ?? 'pendente') === $resultado ? 'selected' : '' ?>><?= $safe($resultLabels[$resultado]) ?></option>
                     <?php endforeach; ?>
                 </select>
                 <?= $fieldError('resultado') ?>

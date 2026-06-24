@@ -303,7 +303,19 @@ class EventoConviteService
 
     private function eventRuleCode(array $event): string
     {
-        return match ((string) ($event['categoria'] ?? '')) {
+        $layer = (string) ($event['camada'] ?? '');
+        if ($layer !== '') {
+            return match ($layer) {
+                'leve' => 'evento_leve',
+                'tecnico' => 'evento_tecnico',
+                'premium' => 'evento_premium',
+                default => 'evento_premium',
+            };
+        }
+
+        $category = (string) ($event['categoria_html'] ?? ($event['categoria'] ?? ''));
+
+        return match ($category) {
             'cafe_atelie', 'portas_abertas', 'cafe', 'visita', 'relacionamento' => 'evento_leve',
             'atelie_vivo', 'industria_aberta', 'muno_talks', 'treinamento', 'showroom', 'palestra' => 'evento_tecnico',
             default => 'evento_premium',

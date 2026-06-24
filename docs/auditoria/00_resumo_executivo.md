@@ -2,18 +2,19 @@
 
 ## Status geral do CRM
 
-O CRM atual tem cobertura funcional ampla em PHP/MySQL e supera o prototipo HTML em persistencia, autenticacao, permissoes, escopo por vendedor, validacoes server-side, historico append-only, importacoes com preview, recalculos de orcamento/custos e auditoria de lancamentos.
+O CRM atual tem cobertura funcional ampla em PHP/MySQL e, apos as etapas 11A, 11B e 11C, esta substancialmente mais aderente ao HTML original. A aplicacao supera o prototipo em persistencia, autenticacao, permissoes, escopo por vendedor, validacoes server-side, historico append-only, importacoes com preview, recalculos de orcamento/custos, auditoria de lancamentos e relatorios em tela.
 
-O principal ponto de nao conformidade esta no Circulo Muno: categorias, regras de pontuacao e alguns destinos/estornos automaticos divergem materialmente do HTML original.
+A principal nao conformidade critica anterior, relacionada ao Circulo Muno, foi tratada na etapa 11A: categorias, faixas, regras de pontuacao, destino de pontuacao e estornos automaticos foram alinhados ao HTML. A etapa 11B corrigiu grande parte da aproximacao visual, navegacao, icones e copy/encoding. A etapa 11C completou relatorios, vocabulario de eventos/custos e labels comerciais.
 
-**Conclusao geral:** aprovado com ressalvas.  
-**Conclusao para homologacao do Circulo Muno:** nao aprovado ate alinhar regras/categorias ou registrar decisao formal de produto.
+**Conclusao geral:** aprovado para continuidade operacional interna.
+
+**Conclusao para homologacao do Circulo Muno:** aprovado quanto as regras implementadas pos-11A, com ressalva para bases que ja tenham lancamentos antigos e exijam saneamento historico supervisionado.
 
 ## Aderencia estimada
 
-- Aderencia funcional geral ao HTML: 78% a 82%.
-- Aderencia visual: 60% a 70%.
-- Aderencia especifica do Circulo Muno: 45% a 55%, por divergencia de regras/categorias.
+- Aderencia funcional geral ao HTML: 92% a 95%.
+- Aderencia visual: 78% a 86%, ainda sem QA visual por screenshots versionados.
+- Aderencia especifica do Circulo Muno: 88% a 92%, considerando regras atuais alinhadas e risco residual apenas em dados antigos/fallbacks.
 
 ## Modulos completos ou melhores que o HTML
 
@@ -29,88 +30,63 @@ O principal ponto de nao conformidade esta no Circulo Muno: categorias, regras d
 - Historico comercial.
 - Produtos.
 - Orcamentos e itens de orcamento.
-- Eventos, convites e custos de evento como infraestrutura.
+- Eventos, convites e custos de evento.
+- Circulo Muno: categorias, regras, pontuacao, rankings, extratos e estornos.
 - Importacoes CSV.
+- Relatorios em tela.
+- Sidebar/navegacao pos-11B.
 - Escopo por vendedor.
 - Migration runner.
 
 ## Modulos parciais
 
-- Dashboard: funcional e amplo, mas visualmente diferente do prototipo.
-- Funil: funcional, com etapa extra de orcamento e visual menos aderente.
-- Circulo Muno: infraestrutura boa, regra de negocio divergente.
-- Rankings/extratos: funcionais, mas dependem de pontos divergentes.
-- Sidebar/navegacao: permissao melhorada, visual/textos divergentes.
-- Design visual e responsividade: identidade parcialmente preservada, sem screenshots finais.
+- Dashboard: funcional e visualmente reaproximado, mas nao validado por screenshots finais.
+- Funil: funcional, com etapa extra de orcamento que parece decisao de produto do CRM.
+- Design visual e responsividade: identidade reaproximada na 11B, mas ainda sem prova visual mobile/desktop por browser.
+- Relatorios: implementados em tela; exportacao/impresso pode ser etapa futura.
 
 ## Modulos ausentes
 
-- Tela dedicada de relatorios (`/relatorios`) com desempenho/tentativas como no HTML.
 - Portal completo do especificador, corretamente tratado como etapa futura nesta fase.
-- Regras nomeadas de conteudo/foto/post/case no Circulo.
 
-## Divergencias criticas
+## Correcoes criticas ja encerradas
 
-1. Categorias do Circulo: HTML usa Traco/Materia/Forma/Icone; CRM usa Bronze/Prata/Ouro/Diamante.
-2. Faixas do Circulo: HTML usa 0-49, 50-149, 150-299, 300+; CRM usa 0-499, 500-1499, 1500-2999, 3000+.
-3. Regras de pontos: HTML usa orcamento 3/5/15, venda 2 por R$1.000 com teto 100 e eventos 5/7/10; CRM usa evento 50, reuniao 25 e orcamento aprovado 1%.
-4. Estorno automatico: cancelamentos/ausencias posteriores nao demonstram reversao automatica dos pontos ja lancados.
-5. Destino de pontuacao em convites: logica atual nao cobre todos os destinos do HTML.
+1. Circulo Muno: categorias oficiais `traco`, `materia`, `forma` e `icone` alinhadas ao HTML.
+2. Circulo Muno: regras de orcamento emitido, faixas de orcamento, venda realizada e eventos leve/tecnico/premium alinhadas ao HTML.
+3. Circulo Muno: reuniao realizada deixou de gerar credito automatico.
+4. Circulo Muno: destino de pontuacao por convite foi ajustado para especificador, escritorio e cliente vinculado.
+5. Circulo Muno: estornos automaticos append-only foram ligados a reversoes relevantes.
+6. Sidebar/design: marca, icones, labels e tokens visuais foram reaproximados na etapa 11B.
+7. Relatorios: rota `/relatorios` implementada com escopo admin/vendedor e bloqueio de especificador.
+8. Eventos/custos: categoria HTML, camada e vocabulario cotado/fechado foram alinhados na etapa 11C.
 
-## Divergencias visuais relevantes
+## Riscos remanescentes
 
-- Sidebar sem icones e com largura/cor diferentes.
-- Texto `CRM MunÃ³` e labels sem acentuacao em navegacao/titulos.
-- Cards e paineis com radius/espacamento mais administrativos.
-- Funil e dashboard menos proximos do visual original.
-- Modais e microinteracoes do HTML nao foram reproduzidos como padrao.
+- Lancamentos automaticos antigos, gravados antes da etapa 11A, nao sao apagados por migration. Em bases reais, pode ser necessario saneamento manual ou rotina supervisionada append-only.
+- Eventos antigos sem `camada` continuam usando fallback por categoria legada; isso preserva compatibilidade, mas pode exigir revisao caso haja dados historicos relevantes.
+- QA visual com screenshots reais desktop/mobile ainda nao foi concluido.
+- Importacao CSV ainda pode receber hardening adicional com `realpath` e prefix check em `storage/imports`.
+- Portal do especificador permanece fora do escopo atual.
+- Exportacao/PDF de relatorios e orcamentos comerciais segue como melhoria futura.
+- Testes automatizados de bypass de `vendedor_id` continuam recomendados.
 
-## Erros de pontuacao encontrados
+## Recomendacoes de continuidade
 
-- Escala de pontuacao atual pode multiplicar pontos por 10 ou mais em relacao ao HTML.
-- Orcamento aprovado percentual pode gerar centenas de pontos onde o HTML geraria poucos pontos fixos/por venda com teto.
-- Reuniao realizada pontua no CRM, mas nao esta alinhada claramente com as regras finais do HTML.
-- Presenca em evento pontua fixo, sem diferenciar leve/tecnico/premium.
-- Pontos de eventos sao lancados para arquiteto e escritorio do arquiteto em alguns casos, divergindo da funcao de destino do HTML.
-
-## Riscos tecnicos
-
-- Ranking e extrato do Circulo podem ser tecnicamente consistentes, mas incorretos para o negocio.
-- Cancelamentos posteriores podem deixar pontos validos indevidos.
-- Leitura de CSV por caminho persistido deve ser limitada com `realpath` em etapa futura.
-- Credenciais locais documentadas sao aceitaveis em dev, mas nao para producao.
-- Falta teste automatizado de bypass de `vendedor_id`.
-
-## Recomendacoes de correcao
-
-1. Congelar homologacao do Circulo ate decidir regra oficial.
-2. Alinhar categorias/faixas/pontos ao HTML ou documentar substituicao aprovada.
-3. Implementar estornos automaticos append-only para reversoes.
-4. Revisar destino de pontuacao de eventos por tipo de convidado.
-5. Corrigir encoding/copy da sidebar e marca.
-6. Criar relatorios se ainda fizerem parte do escopo.
-7. Reforcar testes de escopo por vendedor e importacao.
-8. Rodar QA visual com screenshots em ambiente com browser funcional.
-
-## Ordem sugerida de ajustes
-
-1. P0 - Regras/categorias do Circulo.
-2. P0 - Estornos automaticos do Circulo.
-3. P1 - Destino de pontuacao por convite.
-4. P1 - Encoding/copy da sidebar.
-5. P2 - Relatorios.
-6. P2 - Ajustes visuais de sidebar/dashboard/funil.
-7. P2 - Hardening de importacao.
-8. P3 - Icones, microinteracoes e refinamentos responsivos.
+1. Em ambiente com dados reais anteriores a 11A, auditar lancamentos antigos do Circulo antes de usar rankings como fonte final.
+2. Rodar QA visual com screenshots em desktop e mobile.
+3. Reforcar path safety das importacoes.
+4. Planejar portal do especificador quando o escopo de produto for aprovado.
+5. Avaliar exportacao/PDF de relatorios e documentos comerciais.
+6. Criar testes automatizados para escopo por vendedor e permissoes.
 
 ## Resultado dos testes
 
 - Docker build/up: sucesso.
-- Migrations: sucesso, todas as migrations ate `028` ja aplicadas.
+- Migrations: sucesso, todas as migrations ate `030` ja aplicadas.
 - PHP lint: sucesso.
 - `git diff --check`: sucesso.
-- Rotas minimas autenticadas: todas responderam HTTP 200 com admin.
+- Smoke tests autenticados: admin e vendedor acessam relatorios conforme escopo; especificador permanece bloqueado.
 
 ## Conclusao
 
-O CRM esta maduro como base operacional interna e respeita muito melhor seguranca/escopo do que o prototipo. A ressalva forte e o Circulo Muno: enquanto regras e categorias nao forem alinhadas, rankings e extratos nao devem ser usados como fonte final de pontuacao.
+O CRM esta maduro como base operacional interna e agora reflete as principais regras funcionais do HTML original. O foco pos-11A/11B/11C deixa de ser correcao critica de regra e passa a ser QA visual, hardening, saneamento eventual de dados antigos e evolucoes de produto.

@@ -24,6 +24,7 @@ use App\Controllers\OrcamentoController;
 use App\Controllers\OrcamentoItemController;
 use App\Controllers\PerfilController;
 use App\Controllers\ProdutoController;
+use App\Controllers\RelatorioController;
 use App\Controllers\ReuniaoController;
 use App\Controllers\TentativaReuniaoController;
 use App\Controllers\UsuarioController;
@@ -84,6 +85,7 @@ $router->get('/login', [AuthController::class, 'showLogin']);
 $router->post('/login', [AuthController::class, 'login']);
 $router->post('/logout', [AuthController::class, 'logout']);
 $router->get('/dashboard', [DashboardController::class, 'index']);
+$router->get('/relatorios', [RelatorioController::class, 'index']);
 
 $router->get('/funil', [FunilController::class, 'index']);
 $router->get('/funil/etapas', [FunilEtapaController::class, 'index']);

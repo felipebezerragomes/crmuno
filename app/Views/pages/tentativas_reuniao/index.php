@@ -3,6 +3,13 @@
 use App\Core\Csrf;
 
 $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'), ENT_QUOTES, 'UTF-8');
+$responseLabels = [
+    'sem_resposta' => 'Pendente',
+    'aceitou' => 'Positiva',
+    'recusou' => 'Negativa',
+    'remarcar' => 'Pendente / remarcar',
+    'outro' => 'Pendente / outro',
+];
 ?>
 <section class="page-header">
     <div>
@@ -53,7 +60,7 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
                                 <?= $safe(null) ?>
                             <?php endif; ?>
                         </td>
-                        <td><?= $safe($tentativa['resposta']) ?></td>
+                        <td><?= $safe($responseLabels[$tentativa['resposta']] ?? $tentativa['resposta']) ?></td>
                         <td><?= $safe($tentativa['vendedor_nome']) ?></td>
                         <td>
                             <div class="actions">

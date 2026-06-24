@@ -11,7 +11,7 @@ A implementacao foi alinhada ao bloco `CIRCULO_REGRAS_PONTOS`, `CIRCULO_FAIXAS`,
 - Reuniao realizada nao gera mais pontuacao automatica, pois nao aparece como regra final de pontos no HTML.
 - Orcamento emitido gera +3 pontos. O HTML usa limites estritos `> 20000` e `> 50000`; quando o total passa de 50k, as faixas 20k e 50k sao cumulativas.
 - Venda realizada usa `floor(total / 1000) * 2`, com teto de 100 pontos.
-- Eventos usam a camada mais proxima dos campos atuais: `cafe`, `visita` e `relacionamento` como leve; `treinamento`, `showroom` e `palestra` como tecnico; demais categorias como premium.
+- Eventos usam `camada` quando informada (`leve`, `tecnico`, `premium`) e mantem fallback por categoria antiga: `cafe`, `visita` e `relacionamento` como leve; `treinamento`, `showroom` e `palestra` como tecnico; demais categorias como premium.
 - Convite de especificador pontua especificador; convite de escritorio pontua escritorio; convite de cliente pontua o especificador vinculado ao cliente; convite avulso nao pontua.
 - Extrato/resumo de escritorio consolida lancamentos diretos do escritorio e lancamentos dos especificadores vinculados, indicando pontos via especificador.
 - Estorno automatico append-only foi ligado a reversao de presenca, desativacao de convite presente, cancelamento de evento e cancelamento de orcamento enviado.
@@ -41,4 +41,4 @@ Executado via script temporario removido apos o teste:
 ## Riscos remanescentes
 
 - Lancamentos automaticos antigos ja gravados com regras desativadas nao sao apagados por migration. Em ambientes com dados anteriores, a decisao operacional deve ser estornar esses lancamentos pelo fluxo append-only ou executar uma rotina supervisionada de saneamento.
-- O HTML possuia categorias/camadas de evento mais ricas que o schema atual. A etapa usou o mapeamento mais proximo sem alterar arquitetura ou destruir dados.
+- A etapa 11C adicionou `categoria_html` e `camada` ao schema de eventos, mantendo o mapeamento antigo como fallback para dados anteriores.

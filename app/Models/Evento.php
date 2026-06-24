@@ -29,7 +29,7 @@ class Evento
         }
 
         if (($filters['categoria'] ?? '') !== '') {
-            $sql .= ' AND ev.categoria = :categoria';
+            $sql .= ' AND (ev.categoria = :categoria OR ev.categoria_html = :categoria)';
             $params['categoria'] = $filters['categoria'];
         }
 
@@ -60,11 +60,11 @@ class Evento
     {
         $statement = Database::connection()->prepare(
             'INSERT INTO eventos
-                (vendedor_id, nome, descricao, categoria, tipo_evento, status, data_inicio, data_fim,
+                (vendedor_id, nome, descricao, categoria, categoria_html, camada, tipo_evento, status, data_inicio, data_fim,
                  local, endereco, cidade, uf, publico_alvo, objetivo, capacidade, observacoes,
                  custo_previsto, custo_realizado, criado_por, atualizado_por, ativo)
              VALUES
-                (:vendedor_id, :nome, :descricao, :categoria, :tipo_evento, :status, :data_inicio, :data_fim,
+                (:vendedor_id, :nome, :descricao, :categoria, :categoria_html, :camada, :tipo_evento, :status, :data_inicio, :data_fim,
                  :local, :endereco, :cidade, :uf, :publico_alvo, :objetivo, :capacidade, :observacoes,
                  :custo_previsto, :custo_realizado, :criado_por, :atualizado_por, :ativo)'
         );
@@ -84,6 +84,8 @@ class Evento
                  nome = :nome,
                  descricao = :descricao,
                  categoria = :categoria,
+                 categoria_html = :categoria_html,
+                 camada = :camada,
                  tipo_evento = :tipo_evento,
                  status = :status,
                  data_inicio = :data_inicio,
@@ -202,6 +204,8 @@ class Evento
             'nome' => $data['nome'],
             'descricao' => $data['descricao'],
             'categoria' => $data['categoria'],
+            'categoria_html' => $data['categoria_html'],
+            'camada' => $data['camada'],
             'tipo_evento' => $data['tipo_evento'],
             'status' => $data['status'],
             'data_inicio' => $data['data_inicio'],

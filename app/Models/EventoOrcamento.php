@@ -105,7 +105,11 @@ class EventoOrcamento
         $statement = Database::connection()->prepare(
             "SELECT
                 COALESCE(SUM(valor_previsto), 0) AS previsto,
-                COALESCE(SUM(valor_realizado), 0) AS realizado
+                COALESCE(SUM(CASE
+                    WHEN status IN ('aprovado', 'realizado')
+                    THEN CASE WHEN valor_realizado > 0 THEN valor_realizado ELSE valor_previsto END
+                    ELSE 0
+                END), 0) AS realizado
              FROM evento_orcamentos
              WHERE evento_id = :evento_id
                 AND status <> 'cancelado'

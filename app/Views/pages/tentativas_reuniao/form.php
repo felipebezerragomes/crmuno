@@ -12,6 +12,13 @@ $dt = static function ($value): string {
 };
 $redirectToNegociacao = str_starts_with($action, '/negociacoes/');
 $active = array_key_exists('ativo', $tentativa) ? (int) $tentativa['ativo'] : 1;
+$responseLabels = [
+    'sem_resposta' => 'Pendente',
+    'aceitou' => 'Positiva',
+    'recusou' => 'Negativa',
+    'remarcar' => 'Pendente / remarcar',
+    'outro' => 'Pendente / outro',
+];
 ?>
 <section class="page-header">
     <div>
@@ -116,7 +123,7 @@ $active = array_key_exists('ativo', $tentativa) ? (int) $tentativa['ativo'] : 1;
                 <label for="resposta">Resposta</label>
                 <select id="resposta" name="resposta">
                     <?php foreach (['sem_resposta', 'aceitou', 'recusou', 'remarcar', 'outro'] as $resposta): ?>
-                        <option value="<?= $safe($resposta) ?>" <?= ($tentativa['resposta'] ?? 'sem_resposta') === $resposta ? 'selected' : '' ?>><?= $safe($resposta) ?></option>
+                        <option value="<?= $safe($resposta) ?>" <?= ($tentativa['resposta'] ?? 'sem_resposta') === $resposta ? 'selected' : '' ?>><?= $safe($responseLabels[$resposta]) ?></option>
                     <?php endforeach; ?>
                 </select>
                 <?= $fieldError('resposta') ?>

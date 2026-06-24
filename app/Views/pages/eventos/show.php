@@ -6,11 +6,46 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
 $money = static fn ($value): string => 'R$ ' . number_format((float) ($value ?? 0), 2, ',', '.');
 $dateTime = static fn ($value): string => $value ? date('d/m/Y H:i', strtotime((string) $value)) : '-';
 $editable = in_array($evento['status'], ['rascunho', 'agendado'], true);
+$categoryLabels = [
+    'cafe_atelie' => 'Café no Ateliê',
+    'portas_abertas' => 'Portas Abertas Munó',
+    'atelie_vivo' => 'Ateliê Vivo',
+    'industria_aberta' => 'Indústria Aberta',
+    'circuito_design' => 'Circuito Design Munó',
+    'muno_talks' => 'Munó Talks',
+    'celebra_muno' => 'Celebra Munó',
+    'relacionamento' => 'Relacionamento',
+    'treinamento' => 'Treinamento',
+    'showroom' => 'Showroom',
+    'cafe' => 'Café',
+    'visita' => 'Visita',
+    'palestra' => 'Palestra',
+    'campanha' => 'Campanha',
+    'outro' => 'Outro',
+];
+$layerLabels = ['leve' => 'Leve / Traço', 'tecnico' => 'Técnico / experiência', 'premium' => 'Premium / estratégico'];
+$statusLabels = ['rascunho' => 'Rascunho', 'agendado' => 'Agendado', 'realizado' => 'Realizado', 'cancelado' => 'Cancelado'];
+$costCategoryLabels = [
+    'alimentacao' => 'Alimentação',
+    'materiais' => 'Materiais',
+    'estrutura' => 'Estrutura',
+    'equipe' => 'Equipe',
+    'foto_video_brindes' => 'Foto, vídeo e brindes',
+    'outros' => 'Outros',
+    'espaco' => 'Espaço',
+    'buffet' => 'Buffet',
+    'decoracao' => 'Decoração',
+    'brindes' => 'Brindes',
+    'transporte' => 'Transporte',
+    'midia' => 'Mídia',
+];
+$costStatusLabels = ['previsto' => 'Cotado', 'aprovado' => 'Fechado', 'realizado' => 'Fechado realizado', 'cancelado' => 'Cancelado'];
+$categoryLabel = $categoryLabels[$evento['categoria_html'] ?? ''] ?? ($categoryLabels[$evento['categoria'] ?? ''] ?? (string) ($evento['categoria'] ?? '-'));
 ?>
 <section class="page-header">
     <div>
         <h1><?= $safe($evento['nome']) ?></h1>
-        <p><?= $safe($evento['categoria']) ?> - <?= $safe($evento['vendedor_nome']) ?></p>
+        <p><?= $safe($categoryLabel) ?> - <?= $safe($evento['vendedor_nome']) ?></p>
     </div>
     <div class="actions">
         <a class="button button--muted" href="/eventos">Voltar</a>
@@ -23,7 +58,7 @@ $editable = in_array($evento['status'], ['rascunho', 'agendado'], true);
 <section class="panel">
     <div class="panel__header">
         <h2 class="panel__title">Resumo</h2>
-        <span class="badge <?= $evento['status'] === 'realizado' ? 'badge--success' : ($evento['status'] === 'cancelado' ? 'badge--danger' : '') ?>"><?= $safe($evento['status']) ?></span>
+        <span class="badge <?= $evento['status'] === 'realizado' ? 'badge--success' : ($evento['status'] === 'cancelado' ? 'badge--danger' : '') ?>"><?= $safe($statusLabels[$evento['status']] ?? $evento['status']) ?></span>
     </div>
     <div class="panel__body">
         <div class="info-grid">
@@ -32,8 +67,9 @@ $editable = in_array($evento['status'], ['rascunho', 'agendado'], true);
             <div class="info-item"><div class="info-item__label">Presentes</div><div class="info-item__value"><?= (int) $convitesResumo['presentes'] ?></div></div>
             <div class="info-item"><div class="info-item__label">Ausentes</div><div class="info-item__value"><?= (int) $convitesResumo['ausentes'] ?></div></div>
             <div class="info-item"><div class="info-item__label">Capacidade</div><div class="info-item__value"><?= $safe($evento['capacidade']) ?></div></div>
-            <div class="info-item"><div class="info-item__label">Custo previsto</div><div class="info-item__value"><?= $safe($money($evento['custo_previsto'])) ?></div></div>
-            <div class="info-item"><div class="info-item__label">Custo realizado</div><div class="info-item__value"><?= $safe($money($evento['custo_realizado'])) ?></div></div>
+            <div class="info-item"><div class="info-item__label">Total cotado</div><div class="info-item__value"><?= $safe($money($evento['custo_previsto'])) ?></div></div>
+            <div class="info-item"><div class="info-item__label">Total fechado</div><div class="info-item__value"><?= $safe($money($evento['custo_realizado'])) ?></div></div>
+            <div class="info-item"><div class="info-item__label">Camada</div><div class="info-item__value"><?= $safe($layerLabels[$evento['camada'] ?? ''] ?? '-') ?></div></div>
             <div class="info-item"><div class="info-item__label">Ativo</div><div class="info-item__value"><?= (int) $evento['ativo'] === 1 ? 'Sim' : 'Nao' ?></div></div>
         </div>
     </div>
@@ -46,7 +82,7 @@ $editable = in_array($evento['status'], ['rascunho', 'agendado'], true);
             <dl class="detail-list">
                 <div><dt>Inicio</dt><dd><?= $safe($dateTime($evento['data_inicio'])) ?></dd></div>
                 <div><dt>Fim</dt><dd><?= $safe($dateTime($evento['data_fim'])) ?></dd></div>
-                <div><dt>Tipo</dt><dd><?= $safe($evento['tipo_evento']) ?></dd></div>
+                <div><dt>Formato</dt><dd><?= $safe($evento['tipo_evento']) ?></dd></div>
                 <div><dt>Local</dt><dd><?= $safe($evento['local']) ?></dd></div>
                 <div><dt>Endereco</dt><dd><?= $safe($evento['endereco']) ?></dd></div>
                 <div><dt>Cidade/UF</dt><dd><?= $safe(trim(($evento['cidade'] ?? '') . (($evento['uf'] ?? '') ? '/' . $evento['uf'] : '')) ?: null) ?></dd></div>
@@ -107,16 +143,16 @@ $editable = in_array($evento['status'], ['rascunho', 'agendado'], true);
     </div>
     <div class="table-wrap">
         <table class="data-table">
-            <thead><tr><th>Categoria</th><th>Descricao</th><th>Fornecedor</th><th>Previsto</th><th>Realizado</th><th>Status</th></tr></thead>
+            <thead><tr><th>Categoria</th><th>Descricao</th><th>Fornecedor</th><th>Cotado</th><th>Fechado</th><th>Status</th></tr></thead>
             <tbody>
                 <?php foreach ($custos as $custo): ?>
                     <tr>
-                        <td><?= $safe($custo['categoria']) ?></td>
+                        <td><?= $safe($costCategoryLabels[$custo['categoria']] ?? $custo['categoria']) ?></td>
                         <td><?= $safe($custo['descricao']) ?></td>
                         <td><?= $safe($custo['fornecedor']) ?></td>
                         <td><?= $safe($money($custo['valor_previsto'])) ?></td>
                         <td><?= $safe($money($custo['valor_realizado'])) ?></td>
-                        <td><?= $safe($custo['status']) ?></td>
+                        <td><?= $safe($costStatusLabels[$custo['status']] ?? $custo['status']) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 <?php if (empty($custos)): ?><tr><td colspan="6" class="empty-state">Nenhum custo registrado.</td></tr><?php endif; ?>

@@ -42,6 +42,10 @@ $role = $user['papel'] ?? '';
         </div>
         <div class="panel__body">
             <div class="metric-grid">
+                <a class="metric-card" href="/relatorios">
+                    <span>Relatorios</span>
+                    <strong>Completo</strong>
+                </a>
                 <a class="metric-card" href="/vendedores">
                     <span>Vendedores ativos</span>
                     <strong><?= $safe($counts['vendedores'] ?? 0) ?></strong>
@@ -192,6 +196,10 @@ $role = $user['papel'] ?? '';
         </div>
         <div class="panel__body">
             <div class="metric-grid">
+                <a class="metric-card" href="/relatorios">
+                    <span>Relatorios</span>
+                    <strong>Minha carteira</strong>
+                </a>
                 <a class="metric-card" href="/escritorios">
                     <span>Escritórios</span>
                     <strong><?= $safe($counts['escritorios'] ?? 0) ?></strong>

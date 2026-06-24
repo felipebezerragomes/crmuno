@@ -3,6 +3,26 @@
 $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'), ENT_QUOTES, 'UTF-8');
 $money = static fn ($value): string => 'R$ ' . number_format((float) ($value ?? 0), 2, ',', '.');
 $dateTime = static fn ($value): string => $value ? date('d/m/Y H:i', strtotime((string) $value)) : '-';
+$categoryLabels = [
+    'cafe_atelie' => 'Café no Ateliê',
+    'portas_abertas' => 'Portas Abertas Munó',
+    'atelie_vivo' => 'Ateliê Vivo',
+    'industria_aberta' => 'Indústria Aberta',
+    'circuito_design' => 'Circuito Design Munó',
+    'muno_talks' => 'Munó Talks',
+    'celebra_muno' => 'Celebra Munó',
+    'relacionamento' => 'Relacionamento',
+    'treinamento' => 'Treinamento',
+    'showroom' => 'Showroom',
+    'cafe' => 'Café',
+    'visita' => 'Visita',
+    'palestra' => 'Palestra',
+    'campanha' => 'Campanha',
+    'outro' => 'Outro',
+];
+$layerLabels = ['leve' => 'Leve', 'tecnico' => 'Técnico', 'premium' => 'Premium'];
+$statusLabels = ['rascunho' => 'Rascunho', 'agendado' => 'Agendado', 'realizado' => 'Realizado', 'cancelado' => 'Cancelado'];
+$categoryLabel = static fn (array $evento): string => $categoryLabels[$evento['categoria_html'] ?? ''] ?? ($categoryLabels[$evento['categoria'] ?? ''] ?? (string) ($evento['categoria'] ?? '-'));
 ?>
 <section class="page-header">
     <div>
@@ -25,8 +45,8 @@ $dateTime = static fn ($value): string => $value ? date('d/m/Y H:i', strtotime((
         </select>
         <select name="categoria" aria-label="Categoria">
             <option value="">Todas as categorias</option>
-            <?php foreach (['relacionamento', 'treinamento', 'showroom', 'cafe', 'visita', 'palestra', 'campanha', 'outro'] as $categoria): ?>
-                <option value="<?= $safe($categoria) ?>" <?= ($filters['categoria'] ?? '') === $categoria ? 'selected' : '' ?>><?= $safe($categoria) ?></option>
+            <?php foreach (['cafe_atelie', 'portas_abertas', 'atelie_vivo', 'industria_aberta', 'circuito_design', 'muno_talks', 'celebra_muno', 'outro'] as $categoria): ?>
+                <option value="<?= $safe($categoria) ?>" <?= ($filters['categoria'] ?? '') === $categoria ? 'selected' : '' ?>><?= $safe($categoryLabels[$categoria] ?? $categoria) ?></option>
             <?php endforeach; ?>
         </select>
         <select name="ativo" aria-label="Ativo">
@@ -46,15 +66,16 @@ $dateTime = static fn ($value): string => $value ? date('d/m/Y H:i', strtotime((
                     <th>Evento</th>
                     <th>Vendedor</th>
                     <th>Categoria</th>
-                    <th>Tipo</th>
+                    <th>Camada</th>
+                    <th>Formato</th>
                     <th>Início</th>
                     <th>Local</th>
                     <th>Status</th>
                     <th>Convites</th>
                     <th>Confirmados</th>
                     <th>Presentes</th>
-                    <th>Custo previsto</th>
-                    <th>Custo realizado</th>
+                    <th>Total cotado</th>
+                    <th>Total fechado</th>
                     <th>Ações</th>
                 </tr>
             </thead>
@@ -63,12 +84,13 @@ $dateTime = static fn ($value): string => $value ? date('d/m/Y H:i', strtotime((
                     <tr>
                         <td><a href="/eventos/<?= (int) $evento['id'] ?>"><?= $safe($evento['nome']) ?></a></td>
                         <td><?= $safe($evento['vendedor_nome']) ?></td>
-                        <td><?= $safe($evento['categoria']) ?></td>
+                        <td><?= $safe($categoryLabel($evento)) ?></td>
+                        <td><?= $safe($layerLabels[$evento['camada'] ?? ''] ?? '-') ?></td>
                         <td><?= $safe($evento['tipo_evento']) ?></td>
                         <td><?= $safe($dateTime($evento['data_inicio'])) ?></td>
                         <td><?= $safe(trim(($evento['local'] ?? '') . (($evento['cidade'] ?? '') ? ' - ' . $evento['cidade'] : '')) ?: null) ?></td>
                         <td>
-                            <span class="badge <?= $evento['status'] === 'realizado' ? 'badge--success' : ($evento['status'] === 'cancelado' ? 'badge--danger' : '') ?>"><?= $safe($evento['status']) ?></span>
+                            <span class="badge <?= $evento['status'] === 'realizado' ? 'badge--success' : ($evento['status'] === 'cancelado' ? 'badge--danger' : '') ?>"><?= $safe($statusLabels[$evento['status']] ?? $evento['status']) ?></span>
                             <?php if ((int) $evento['ativo'] !== 1): ?><span class="badge badge--danger">Inativo</span><?php endif; ?>
                         </td>
                         <td><?= (int) $evento['convites_total'] ?></td>
@@ -80,7 +102,7 @@ $dateTime = static fn ($value): string => $value ? date('d/m/Y H:i', strtotime((
                     </tr>
                 <?php endforeach; ?>
                 <?php if (empty($eventos)): ?>
-                    <tr><td colspan="13" class="empty-state">Nenhum evento encontrado.</td></tr>
+                    <tr><td colspan="14" class="empty-state">Nenhum evento encontrado.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>

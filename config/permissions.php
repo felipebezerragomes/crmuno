@@ -95,6 +95,7 @@ return [
         'importacoes.cancel',
         'importacoes.download_template',
         'importacoes.logs',
+        'relatorios.view_all',
         'dashboard.view_all',
         'perfil.view_own',
     ],
@@ -167,6 +168,7 @@ return [
         'importacoes.confirm_own',
         'importacoes.cancel_own',
         'importacoes.download_template',
+        'relatorios.view_own',
     ],
     'especificador' => [
         'dashboard.view_self',

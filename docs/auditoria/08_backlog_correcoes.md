@@ -1,331 +1,191 @@
 # 08 - Backlog de correcoes
 
-## P0 - Critico
+## Concluidos
 
-### Alinhar categorias do Circulo Muno ao HTML
+### Etapa 11A - Alinhar categorias do Circulo Muno ao HTML
+
+**Status**
+Concluido.
 
 **Descricao**
-Substituir ou ajustar Bronze/Prata/Ouro/Diamante para Traco/Materia/Forma/Icone, com faixas 0-49, 50-149, 150-299 e 300+ ou registrar decisao formal de produto.
-
-**Modulo**
-Circulo Muno.
+Categorias ativas alinhadas para `traco`, `materia`, `forma` e `icone`, com faixas 0-49, 50-149, 150-299 e 300+.
 
 **Evidencia**
-`database/migrations/021_create_circulo_categorias.sql` diverge de `CIRCULO_FAIXAS` do HTML.
+`database/migrations/029_align_circulo_with_html_rules.sql` e `docs/auditoria/correcoes_circulo.md`.
+
+### Etapa 11A - Alinhar regras de pontuacao automaticas
+
+**Status**
+Concluido.
+
+**Descricao**
+Regras ativas alinhadas ao HTML: orcamento emitido, faixas 20k/50k, venda realizada com teto, eventos leve/tecnico/premium e regras manuais de conteudo. Reuniao realizada deixou de gerar credito automatico.
+
+**Evidencia**
+`database/migrations/029_align_circulo_with_html_rules.sql`, services do Circulo/orcamentos/eventos e smoke test documentado em `docs/auditoria/correcoes_circulo.md`.
+
+### Etapa 11A - Estornos automaticos do Circulo
+
+**Status**
+Concluido.
+
+**Descricao**
+Estornos append-only foram ligados a reversao de presenca, desativacao de convite presente, cancelamento de evento e cancelamento de orcamento enviado.
+
+**Evidencia**
+`CirculoLancamentoService.php`, `EventoConviteService.php`, `EventoService.php`, `OrcamentoService.php` e `docs/auditoria/correcoes_circulo.md`.
+
+### Etapa 11A - Destino de pontuacao por convite
+
+**Status**
+Concluido.
+
+**Descricao**
+Convite de especificador pontua especificador; convite de escritorio pontua escritorio; convite de cliente pontua o especificador vinculado; convite avulso nao pontua.
+
+**Evidencia**
+`EventoConviteService.php` e `docs/auditoria/correcoes_circulo.md`.
+
+### Etapa 11B - Reaproximar sidebar/design/copy ao HTML
+
+**Status**
+Concluido funcionalmente, com QA visual por screenshots ainda pendente.
+
+**Descricao**
+Sidebar, icones, copy/encoding, tokens visuais, cards, tabelas, botoes, funil e superficies principais foram reaproximados.
+
+**Evidencia**
+`docs/auditoria/correcoes_visuais_html.md`.
+
+### Etapa 11C - Criar tela dedicada de relatorios
+
+**Status**
+Concluido em tela.
+
+**Descricao**
+Rota `/relatorios` criada com filtros por periodo/tipo/vendedor, escopo admin/vendedor e bloqueio do especificador.
+
+**Evidencia**
+`RelatorioController`, `RelatorioService`, `pages/relatorios/index.php` e smoke test pos-11C.
+
+### Etapa 11C - Normalizar eventos e custos
+
+**Status**
+Concluido.
+
+**Descricao**
+Eventos receberam `categoria_html` e `camada`; custos passaram a aceitar categorias finais e exibir vocabulario cotado/fechado, mantendo compatibilidade com valores internos legados.
+
+**Evidencia**
+`database/migrations/030_update_eventos_add_html_metadata.sql` e `docs/auditoria/correcoes_funcionais_html.md`.
+
+### Etapa 11C - Normalizar labels comerciais
+
+**Status**
+Concluido.
+
+**Descricao**
+Tentativas, reunioes e orcamentos passaram a exibir labels comerciais mais aderentes ao HTML sem quebrar valores internos.
+
+**Evidencia**
+Views de tentativas, reunioes e orcamentos; `docs/auditoria/correcoes_funcionais_html.md`.
+
+## Pendencias reais
+
+### P1 - Saneamento de dados antigos do Circulo, se houver base real
+
+**Descricao**
+Lancamentos automaticos gravados antes da etapa 11A nao sao apagados por migration. Eventos antigos sem `camada` usam fallback por categoria legada.
 
 **Impacto**
-Categoria, ranking e comunicacao do programa incorretos.
+Rankings historicos podem misturar regras antigas e novas se a base real ja tinha dados.
 
-**Sugestao de correcao**
-Criar migration de ajuste de categorias e revisar views/badges.
+**Sugestao**
+Auditar lancamentos antigos, recalcular resumos e, se necessario, estornar via ledger append-only ou executar rotina supervisionada.
 
 **Arquivos provaveis**
-`database/migrations`, `app/Services/CirculoResumoService.php`, views de Circulo.
+Scripts operacionais de saneamento, `CirculoLancamentoService.php`, `CirculoResumoService.php`.
 
-**Estimativa**
-Media.
-
-### Alinhar regras de pontuacao automaticas
+### P1 - QA visual com screenshots reais
 
 **Descricao**
-Regras atuais 50 pontos por evento, 25 por reuniao e 1% por orcamento aprovado nao batem com HTML.
-
-**Modulo**
-Pontuacao do Circulo.
-
-**Evidencia**
-`database/migrations/022_create_circulo_regras.sql` vs regras HTML 3/5/15, 2 por R$1.000 com teto 100, eventos 5/7/10.
+A etapa 11B reaproximou visualmente o CRM, mas ainda falta evidencia por screenshots desktop/mobile.
 
 **Impacto**
-Pontos inflados e ranking invalido frente ao prototipo.
+Pode haver diferencas de layout, overflow, responsividade ou hierarquia visual nao detectadas por leitura de codigo/HTTP.
 
-**Sugestao de correcao**
-Reespecificar regras com produto, migrar seeds e recalcular resumos.
+**Sugestao**
+Rodar browser/Playwright em desktop e mobile, capturar telas principais e registrar achados.
 
 **Arquivos provaveis**
-`database/migrations`, `app/Services/CirculoLancamentoService.php`, services de eventos/orcamentos/reunioes.
+Nao aplicavel para o teste; ajustes podem cair em `public_html/assets/css/app.css` e views.
 
-**Estimativa**
-Grande.
-
-### Estornar pontos automaticos em cancelamentos/reversoes
+### P2 - Hardening de path em importacoes
 
 **Descricao**
-Pontuacoes automaticas nao demonstram reversao quando presenca vira ausencia, evento cancela ou reuniao realizada e cancelada depois.
-
-**Modulo**
-Circulo, eventos, reunioes, orcamentos.
-
-**Evidencia**
-`awardAutomatic` existe; cancelamentos observados nao chamam estorno automatico.
+O upload salva CSV com nome interno seguro, mas a leitura ainda pode ser reforcada com `realpath` e verificacao de prefixo em `storage/imports`.
 
 **Impacto**
-Pontos validos podem ficar incorretos.
+Risco baixo no fluxo normal; medio se caminho persistido no banco for adulterado.
 
-**Sugestao de correcao**
-Criar mecanismo append-only de estorno automatico por origem e chamar nas transicoes reversoras.
-
-**Arquivos provaveis**
-`CirculoLancamentoService.php`, `EventoConviteService.php`, `EventoService.php`, `ReuniaoService.php`, `OrcamentoService.php`.
-
-**Estimativa**
-Grande.
-
-## P1 - Alto
-
-### Corrigir destino de pontuacao por convite de evento
-
-**Descricao**
-Reproduzir logica do HTML para arquiteto, escritorio e cliente->arquiteto.
-
-**Modulo**
-Convites de evento e Circulo.
-
-**Evidencia**
-CRM pontua apenas quando ha `arquiteto_id` e tambem escritorio do arquiteto; convite de cliente/escritorio nao cobre todas as regras HTML.
-
-**Impacto**
-Pontos em entidade errada ou ausente.
-
-**Sugestao de correcao**
-Centralizar funcao de destino de pontuacao e testar cada tipo de convidado.
-
-**Arquivos provaveis**
-`EventoConviteService.php`, `CirculoLancamentoService.php`.
-
-**Estimativa**
-Media.
-
-### Corrigir encoding/copy da sidebar
-
-**Descricao**
-Sidebar mostra `CRM MunÃ³` e labels sem acentos.
-
-**Modulo**
-Sidebar/navegacao.
-
-**Evidencia**
-`app/Views/layout/sidebar.php`.
-
-**Impacto**
-Afeta identidade e percepcao profissional.
-
-**Sugestao de correcao**
-Salvar arquivo em UTF-8 consistente e corrigir textos.
-
-**Arquivos provaveis**
-`app/Views/layout/sidebar.php`.
-
-**Estimativa**
-Pequena.
-
-### Decidir pontuacao por reuniao realizada
-
-**Descricao**
-CRM pontua reuniao realizada com 25 pontos, mas a regra final do HTML prioriza eventos, orcamentos, venda e conteudo.
-
-**Modulo**
-Reunioes/Circulo.
-
-**Evidencia**
-`ReuniaoService::complete` chama `awardAutomatic('reuniao_realizada')`.
-
-**Impacto**
-Ranking pode ser inflado por atividade que nao deveria pontuar.
-
-**Sugestao de correcao**
-Confirmar regra de negocio; manter, alterar pontos ou remover automatico.
-
-**Arquivos provaveis**
-`ReuniaoService.php`, migration de regras.
-
-**Estimativa**
-Media.
-
-### Definir consolidacao de pontos de escritorio
-
-**Descricao**
-HTML consolida pontos de arquitetos no escritorio em algumas visoes; CRM usa lancamentos/resumos por entidade.
-
-**Modulo**
-Extratos/ranking de escritorios.
-
-**Evidencia**
-`CirculoService::officeExtract` lista arquitetos, mas extrato/resumo usa lancamentos do escritorio.
-
-**Impacto**
-Ranking de escritorios pode nao representar a carteira do escritorio.
-
-**Sugestao de correcao**
-Decidir se escritorio soma arquitetos, pontos diretos ou ambos; ajustar resumo/ranking.
-
-**Arquivos provaveis**
-`CirculoResumoService.php`, `CirculoResumo.php`, views de ranking/extrato.
-
-**Estimativa**
-Grande.
-
-## P2 - Medio
-
-### Criar tela dedicada de relatorios
-
-**Descricao**
-HTML possui tela de relatorios com tentativas e performance por vendedor; CRM nao tem `/relatorios`.
-
-**Modulo**
-Relatorios.
-
-**Evidencia**
-Rotas atuais nao incluem `/relatorios`.
-
-**Impacto**
-Gestao perde visao analitica prevista.
-
-**Sugestao de correcao**
-Criar modulo de relatorios reaproveitando stats existentes.
-
-**Arquivos provaveis**
-`public_html/index.php`, novo controller/service/view.
-
-**Estimativa**
-Media.
-
-### Reaproximar design da sidebar e dashboard
-
-**Descricao**
-Sidebar sem icones, cards simplificados e layout menos proximo do prototipo.
-
-**Modulo**
-Design visual.
-
-**Evidencia**
-`app.css`, `sidebar.php`, `dashboard.php`.
-
-**Impacto**
-Menor aderencia visual ao HTML.
-
-**Sugestao de correcao**
-Adicionar icones, ajustar largura, radius, spacing e hierarquia dos cards.
-
-**Arquivos provaveis**
-`public_html/assets/css/app.css`, layout/views.
-
-**Estimativa**
-Media.
-
-### Normalizar status/categorias de eventos e custos
-
-**Descricao**
-HTML usa categorias/camadas e custos `cotado/fechado`; CRM usa outros vocabularios.
-
-**Modulo**
-Eventos e custos de evento.
-
-**Evidencia**
-`EventoService`, `EventoOrcamentoService`, migrations 017/019.
-
-**Impacto**
-Pode dificultar comparacao com prototipo e treinamento.
-
-**Sugestao de correcao**
-Mapear vocabulario final de produto e migrar labels se necessario.
-
-**Arquivos provaveis**
-Services, migrations, views de eventos.
-
-**Estimativa**
-Media.
-
-### Reforcar path safety em importacoes
-
-**Descricao**
-Leitura do CSV usa caminho persistido relativo ao `BASE_PATH`.
-
-**Modulo**
-Importacoes.
-
-**Evidencia**
-`ImportacaoCsvService::read`.
-
-**Impacto**
-Risco condicionado a adulteracao de banco/caminho.
-
-**Sugestao de correcao**
-Usar `realpath` e garantir prefixo `storage/imports`.
+**Sugestao**
+Resolver caminho real e rejeitar qualquer arquivo fora de `storage/imports`.
 
 **Arquivos provaveis**
 `app/Services/ImportacaoCsvService.php`.
 
-**Estimativa**
-Pequena.
-
-## P3 - Baixo/cosmetico
-
-### Adicionar icones de navegacao e acoes
+### P2 - Portal do especificador
 
 **Descricao**
-Prototipo usa icones lineares; CRM atual tem navegacao textual.
-
-**Modulo**
-Sidebar, botoes e listas.
-
-**Evidencia**
-`sidebar.php` e CSS.
+O especificador permanece corretamente bloqueado nos modulos internos e limitado a dashboard/perfil.
 
 **Impacto**
-Menor affordance visual.
+Ainda nao existe experiencia completa do especificador/cliente externo.
 
-**Sugestao de correcao**
-Adicionar biblioteca ou SVGs consistentes.
+**Sugestao**
+Especificar produto, permissoes, dados visiveis e rotas antes de implementar.
 
 **Arquivos provaveis**
-Layout, CSS, assets.
+Novos controllers/services/views e `config/permissions.php`.
 
-**Estimativa**
-Pequena.
-
-### Ajustar labels sem acento em titulos
+### P2 - Exportacao/impresso de relatorios e orcamentos
 
 **Descricao**
-Titulos como `Usuarios`, `Reunioes`, `Importacoes` aparecem sem acento.
-
-**Modulo**
-Copy/UI.
-
-**Evidencia**
-Views e rotas testadas.
+Relatorios existem em tela; saidas em CSV/PDF/print ainda nao foram implementadas como feature final.
 
 **Impacto**
-Cosmetico, exceto marca.
+Gestao pode precisar extrair ou compartilhar analises fora do CRM.
 
-**Sugestao de correcao**
-Revisar textos de UI.
+**Sugestao**
+Definir formatos prioritarios e implementar exportacoes com escopo por papel.
 
 **Arquivos provaveis**
-Views e controllers.
+`RelatorioController`, `RelatorioService`, views/exportadores.
 
-**Estimativa**
-Pequena.
-
-### Validar responsividade por screenshots reais
+### P3 - Testes automatizados de escopo por vendedor
 
 **Descricao**
-Auditoria atual nao conseguiu gerar screenshots comparativos.
-
-**Modulo**
-Responsividade/design.
-
-**Evidencia**
-Tentativa documentada em `06_auditoria_funcional_testes.md`.
+O escopo por vendedor foi validado por desenho e smoke tests, mas ainda e recomendavel automatizar tentativas de bypass.
 
 **Impacto**
-Risco visual residual.
+Reduz risco de regressao em futuras rotas.
 
-**Sugestao de correcao**
-Rodar Playwright/browser em ambiente com screenshot funcional.
+**Sugestao**
+Criar suite de testes cobrindo `vendedor_id` forcado, filtros own/all e bloqueio de especificador.
 
 **Arquivos provaveis**
-Nao aplicavel.
+Infra de testes futura.
 
-**Estimativa**
-Pequena.
+### P3 - Ajustes finos de UX
+
+**Descricao**
+Interface pos-11B esta reaproximada, mas pode receber refinamentos apos screenshots: microinteracoes, print/PDF, densidade de tabelas, empty states e pequenos textos residuais.
+
+**Impacto**
+Cosmetico/experiencia, sem bloqueio funcional.
+
+**Sugestao**
+Priorizar achados reais do QA visual em vez de reabrir refator visual ampla.
+
+**Arquivos provaveis**
+CSS global e views pontuais.

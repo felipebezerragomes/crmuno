@@ -3,6 +3,8 @@
 use App\Core\Csrf;
 
 $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'), ENT_QUOTES, 'UTF-8');
+$statusLabels = ['agendada' => 'Agendada', 'realizada' => 'Realizada', 'cancelada' => 'Cancelada', 'remarcada' => 'Remarcada'];
+$resultLabels = ['pendente' => 'Pendente', 'produtiva' => 'Produtiva', 'sem_avanco' => 'Sem avanço', 'reagendar' => 'Reagendar', 'oportunidade' => 'Oportunidade', 'outro' => 'Outro'];
 ?>
 <section class="page-header">
     <div>
@@ -18,7 +20,7 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
         <select name="status" aria-label="Status">
             <option value="">Todos os status</option>
             <?php foreach (['agendada', 'realizada', 'cancelada', 'remarcada'] as $status): ?>
-                <option value="<?= $safe($status) ?>" <?= ($filters['status'] ?? '') === $status ? 'selected' : '' ?>><?= $safe($status) ?></option>
+                <option value="<?= $safe($status) ?>" <?= ($filters['status'] ?? '') === $status ? 'selected' : '' ?>><?= $safe($statusLabels[$status]) ?></option>
             <?php endforeach; ?>
         </select>
         <select name="ativo" aria-label="Ativo">
@@ -64,10 +66,10 @@ $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'),
                         </td>
                         <td>
                             <span class="badge <?= $reuniao['status'] === 'realizada' ? 'badge--success' : ($reuniao['status'] === 'cancelada' ? 'badge--danger' : '') ?>">
-                                <?= $safe($reuniao['status']) ?>
+                                <?= $safe($statusLabels[$reuniao['status']] ?? $reuniao['status']) ?>
                             </span>
                         </td>
-                        <td><?= $safe($reuniao['resultado']) ?></td>
+                        <td><?= $safe($resultLabels[$reuniao['resultado']] ?? $reuniao['resultado']) ?></td>
                         <td><?= $safe($reuniao['vendedor_nome']) ?></td>
                         <td>
                             <div class="actions">

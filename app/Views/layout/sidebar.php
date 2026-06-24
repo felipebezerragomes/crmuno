@@ -16,6 +16,7 @@ $isActive = static function (string $href) use ($currentPath): string {
 $icon = static function (string $name): string {
     $icons = [
         'dashboard' => '<path d="M3 13h8V3H3v10Zm10 8h8V11h-8v10ZM3 21h8v-6H3v6Zm10-12h8V3h-8v6Z"/>',
+        'chart' => '<path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-3"/>',
         'users' => '<path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
         'briefcase' => '<path d="M10 6V5a2 2 0 0 1 2-2h0a2 2 0 0 1 2 2v1"/><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 12h18"/><path d="M12 12v2"/>',
         'home' => '<path d="m3 10 9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/>',
@@ -42,6 +43,7 @@ $icon = static function (string $name): string {
 
 $menu = [
     ['/dashboard', 'Dashboard', 'dashboard', true],
+    ['/relatorios', 'Relatorios', 'chart', Permission::can('relatorios.view_all') || Permission::can('relatorios.view_own')],
     ['/usuarios', 'Usuários', 'users', Permission::can('usuarios.view')],
     ['/vendedores', 'Vendedores', 'briefcase', Permission::can('vendedores.view')],
     ['/escritorios', 'Escritórios', 'home', Permission::can('escritorios.view_all') || Permission::can('escritorios.view_own')],

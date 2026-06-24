@@ -13,6 +13,18 @@ use App\Models\Vendedor;
 class EventoService
 {
     private const CATEGORIAS = ['relacionamento', 'treinamento', 'showroom', 'cafe', 'visita', 'palestra', 'campanha', 'outro'];
+    private const CATEGORIAS_HTML = ['cafe_atelie', 'portas_abertas', 'atelie_vivo', 'industria_aberta', 'circuito_design', 'muno_talks', 'celebra_muno', 'outro'];
+    private const CAMADAS = ['leve', 'tecnico', 'premium'];
+    private const HTML_TO_LEGACY = [
+        'cafe_atelie' => 'cafe',
+        'portas_abertas' => 'relacionamento',
+        'atelie_vivo' => 'showroom',
+        'industria_aberta' => 'visita',
+        'circuito_design' => 'campanha',
+        'muno_talks' => 'palestra',
+        'celebra_muno' => 'relacionamento',
+        'outro' => 'outro',
+    ];
     private const TIPOS = ['presencial', 'online', 'hibrido'];
     private const STATUS_EDITAVEIS = ['rascunho', 'agendado'];
 
@@ -32,7 +44,7 @@ class EventoService
         $filters['status'] = in_array(($filters['status'] ?? ''), ['rascunho', 'agendado', 'realizado', 'cancelado'], true)
             ? $filters['status']
             : '';
-        $filters['categoria'] = in_array(($filters['categoria'] ?? ''), self::CATEGORIAS, true)
+        $filters['categoria'] = in_array(($filters['categoria'] ?? ''), array_merge(self::CATEGORIAS, self::CATEGORIAS_HTML), true)
             ? $filters['categoria']
             : '';
 
@@ -123,6 +135,8 @@ class EventoService
         return [
             'vendedores' => Scope::isAdmin() ? Vendedor::active() : [],
             'isAdmin' => Scope::isAdmin(),
+            'categoriasHtml' => self::CATEGORIAS_HTML,
+            'camadas' => self::CAMADAS,
         ];
     }
 
@@ -200,9 +214,25 @@ class EventoService
             $errors['data_fim'] = 'Data final deve ser maior ou igual a data inicial.';
         }
 
+        $categoriaHtml = $this->optionalString($input['categoria_html'] ?? ($existing['categoria_html'] ?? null));
+        if ($categoriaHtml !== null && !in_array($categoriaHtml, self::CATEGORIAS_HTML, true)) {
+            $errors['categoria_html'] = 'Selecione uma categoria HTML valida.';
+        }
+
         $categoria = (string) ($input['categoria'] ?? ($existing['categoria'] ?? 'relacionamento'));
+        if ($categoriaHtml !== null) {
+            $categoria = self::HTML_TO_LEGACY[$categoriaHtml] ?? 'outro';
+        }
         if (!in_array($categoria, self::CATEGORIAS, true)) {
             $errors['categoria'] = 'Selecione uma categoria valida.';
+        }
+
+        $camada = $this->optionalString($input['camada'] ?? ($existing['camada'] ?? null));
+        if ($camada === null) {
+            $camada = $this->defaultLayer($categoriaHtml, $categoria);
+        }
+        if (!in_array($camada, self::CAMADAS, true)) {
+            $errors['camada'] = 'Selecione uma camada valida.';
         }
 
         $tipo = (string) ($input['tipo_evento'] ?? ($existing['tipo_evento'] ?? 'presencial'));
@@ -231,6 +261,8 @@ class EventoService
             'nome' => $nome,
             'descricao' => $this->optionalString($input['descricao'] ?? ($existing['descricao'] ?? null)),
             'categoria' => $categoria,
+            'categoria_html' => $categoriaHtml,
+            'camada' => $camada,
             'tipo_evento' => $tipo,
             'status' => $status,
             'data_inicio' => $dataInicio,
@@ -287,5 +319,14 @@ class EventoService
             return null;
         }
         return filter_var($value, FILTER_VALIDATE_INT) !== false ? (int) $value : -1;
+    }
+
+    private function defaultLayer(?string $categoriaHtml, string $categoria): string
+    {
+        return match ($categoriaHtml ?? $categoria) {
+            'cafe_atelie', 'portas_abertas', 'cafe', 'visita', 'relacionamento' => 'leve',
+            'atelie_vivo', 'industria_aberta', 'muno_talks', 'treinamento', 'showroom', 'palestra' => 'tecnico',
+            default => 'premium',
+        };
     }
 }

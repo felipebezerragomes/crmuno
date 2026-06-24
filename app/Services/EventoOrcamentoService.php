@@ -10,7 +10,7 @@ use App\Models\EventoOrcamento;
 
 class EventoOrcamentoService
 {
-    private const CATEGORIAS = ['espaco', 'buffet', 'decoracao', 'brindes', 'transporte', 'midia', 'equipe', 'outros'];
+    private const CATEGORIAS = ['alimentacao', 'materiais', 'estrutura', 'equipe', 'foto_video_brindes', 'outros', 'espaco', 'buffet', 'decoracao', 'brindes', 'transporte', 'midia'];
     private const STATUS_EDITAVEIS = ['previsto', 'aprovado', 'realizado'];
 
     private EventoService $eventos;

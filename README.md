@@ -6,6 +6,20 @@ CRM Munó em PHP 8.2, Apache e MySQL via Docker, sem Laravel, sem Node obrigató
 
 A auditoria técnica está em `docs/auditoria`. Ela compara o HTML original com o CRM atual e registra os ajustes recomendados para etapas futuras.
 
+## Etapa 11C
+
+A etapa 11C adiciona paridade funcional complementar com o HTML original:
+
+- nova rota `GET /relatorios`, com escopo por papel e filtros por periodo, tipo e vendedor;
+- relatorios de comercial, tentativas, reunioes, orcamentos, eventos e Circulo Muno;
+- admin visualiza base geral ou vendedor filtrado; vendedor visualiza somente a propria carteira; especificador permanece bloqueado;
+- eventos passam a ter categoria HTML e camada de pontuacao (`leve`, `tecnico`, `premium`);
+- presenca em evento pontua pelo campo `camada` quando informado, preservando fallback por categoria antiga;
+- custos de evento usam categorias finais do HTML e labels `cotado`/`fechado`;
+- tentativas e orcamentos exibem nomenclatura comercial mais proxima do prototipo.
+
+O relatorio da etapa fica em `docs/auditoria/correcoes_funcionais_html.md`.
+
 ## Etapa 11B
 
 A etapa 11B aplica paridade visual com o HTML original sem alterar regras de negócio, banco, permissões ou integrações:
@@ -130,6 +144,11 @@ Migrations atuais:
 - `023_create_circulo_lancamentos.sql`
 - `024_create_circulo_resumos.sql`
 - `025_update_historico_comercial_add_circulo_events.sql`
+- `026_create_importacoes.sql`
+- `027_create_importacao_linhas.sql`
+- `028_update_historico_comercial_add_importacao_events.sql`
+- `029_align_circulo_with_html_rules.sql`
+- `030_update_eventos_add_html_metadata.sql`
 
 Tabelas principais:
 
@@ -164,6 +183,7 @@ Autenticacao:
 - `POST /login`
 - `POST /logout`
 - `GET /dashboard`
+- `GET /relatorios`
 - `GET /perfil`
 
 Funil:
@@ -395,7 +415,7 @@ Clientes:
 
 Admin:
 
-- acessa usuarios, vendedores, escritorios, especificadores, clientes, funil, negociacoes, atividades, tentativas, reunioes, produtos, orcamentos, eventos, Circulo Muno e historico;
+- acessa usuarios, vendedores, escritorios, especificadores, clientes, funil, negociacoes, atividades, tentativas, reunioes, produtos, orcamentos, eventos, relatorios, Circulo Muno e historico;
 - gerencia categorias e regras, cria lancamentos manuais, estorna e recalcula resumos;
 - cria preview, confirma, cancela e visualiza todas as importacoes manuais;
 - importa vendedores, escritorios, especificadores, clientes e produtos por CSV;
@@ -409,6 +429,7 @@ Vendedor:
 - acessa somente atividades, tentativas, reunioes e historico com `vendedor_id` igual ao seu vinculo;
 - acessa somente orcamentos com `vendedor_id` igual ao seu vinculo;
 - acessa somente eventos, convites e custos com `vendedor_id` igual ao seu vinculo;
+- acessa relatorios somente da propria carteira;
 - consulta dashboard, rankings, extratos e lancamentos do Circulo somente da propria carteira;
 - cria preview, confirma, cancela e visualiza importacoes da propria carteira;
 - importa apenas especificadores e clientes; o `vendedor_id` do CSV e ignorado e substituido pelo vendedor vinculado ao usuario;
@@ -421,7 +442,7 @@ Vendedor:
 Especificador:
 
 - acessa apenas dashboard e perfil nesta etapa;
-- nao acessa `/escritorios`, `/clientes`, `/funil`, `/negociacoes`, `/atividades`, `/tentativas-reuniao`, `/reunioes`, `/produtos`, `/orcamentos`, `/eventos`, `/circulo`, `/importacoes` nem `/historico-comercial`.
+- nao acessa `/escritorios`, `/clientes`, `/funil`, `/negociacoes`, `/atividades`, `/tentativas-reuniao`, `/reunioes`, `/produtos`, `/orcamentos`, `/eventos`, `/relatorios`, `/circulo`, `/importacoes` nem `/historico-comercial`.
 
 ## Etapa 09
 
@@ -535,7 +556,7 @@ Como testar:
 - Todos os creditos oficiais vencem em 12 meses. No backend, regras com `validade_dias = 365` usam a mesma semantica de `vence12m(data)` do HTML: adicionar 1 ano calendario a data do lancamento.
 - Orcamento enviado/emitido gera `orcamento_emitido` (+3). Acima de R$ 20.000 gera tambem `orcamento_acima_20k` (+5). Acima de R$ 50.000 gera tambem `orcamento_acima_50k` (+15). O HTML usa comparacao estrita `> 20000` e `> 50000`, e as faixas sao cumulativas.
 - Orcamento aprovado e tratado como `venda_realizada`: `floor(total / 1000) * 2`, com teto de 100 pontos.
-- Presenca em evento usa o tipo mais proximo dos campos existentes: `cafe`, `visita` e `relacionamento` pontuam `evento_leve` (+5); `treinamento`, `showroom` e `palestra` pontuam `evento_tecnico` (+7); demais categorias pontuam `evento_premium` (+10).
+- Presenca em evento usa `camada` quando informada: `leve` pontua `evento_leve` (+5), `tecnico` pontua `evento_tecnico` (+7) e `premium` pontua `evento_premium` (+10). Eventos antigos sem camada continuam usando o fallback por categoria (`cafe`, `visita` e `relacionamento` como leve; `treinamento`, `showroom` e `palestra` como tecnico; demais como premium).
 - O destino da pontuacao de convite segue o HTML: convite de especificador pontua o especificador; convite de escritorio pontua o escritorio; convite de cliente pontua o especificador vinculado ao cliente; convite avulso nao pontua.
 - Escritorios aparecem como participantes do Circulo e o resumo/extrato de escritorio consolida lancamentos diretos do escritorio e lancamentos dos especificadores vinculados, indicando quando o ponto veio via especificador.
 - Foto simples, foto profissional, post marcando, post colaborativo e video/case sao regras manuais nomeadas nesta etapa.

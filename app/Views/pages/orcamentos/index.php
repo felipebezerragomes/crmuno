@@ -4,6 +4,13 @@ use App\Core\Csrf;
 
 $safe = static fn ($value): string => htmlspecialchars((string) ($value ?? '-'), ENT_QUOTES, 'UTF-8');
 $money = static fn ($value): string => 'R$ ' . number_format((float) ($value ?? 0), 2, ',', '.');
+$statusLabels = [
+    'rascunho' => 'Em elaboração',
+    'enviado' => 'Emitido',
+    'aprovado' => 'Venda / aprovado',
+    'recusado' => 'Recusado',
+    'cancelado' => 'Cancelado',
+];
 ?>
 <section class="page-header">
     <div>
@@ -21,7 +28,7 @@ $money = static fn ($value): string => 'R$ ' . number_format((float) ($value ?? 
         <select name="status" aria-label="Status">
             <option value="">Todos os status</option>
             <?php foreach (['rascunho', 'enviado', 'aprovado', 'recusado', 'cancelado'] as $status): ?>
-                <option value="<?= $safe($status) ?>" <?= ($filters['status'] ?? '') === $status ? 'selected' : '' ?>><?= $safe($status) ?></option>
+                <option value="<?= $safe($status) ?>" <?= ($filters['status'] ?? '') === $status ? 'selected' : '' ?>><?= $safe($statusLabels[$status]) ?></option>
             <?php endforeach; ?>
         </select>
         <select name="ativo" aria-label="Ativo">
@@ -68,7 +75,7 @@ $money = static fn ($value): string => 'R$ ' . number_format((float) ($value ?? 
                         <td><?= $safe($orcamento['data_orcamento']) ?></td>
                         <td>
                             <span class="badge <?= $orcamento['status'] === 'aprovado' ? 'badge--success' : (in_array($orcamento['status'], ['recusado', 'cancelado'], true) ? 'badge--danger' : '') ?>">
-                                <?= $safe($orcamento['status']) ?>
+                                <?= $safe($statusLabels[$orcamento['status']] ?? $orcamento['status']) ?>
                             </span>
                             <?php if ((int) $orcamento['ativo'] !== 1): ?>
                                 <span class="badge badge--danger">Inativo</span>
