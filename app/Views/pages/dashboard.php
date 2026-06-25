@@ -43,7 +43,7 @@ $role = $user['papel'] ?? '';
         <div class="panel__body">
             <div class="metric-grid">
                 <a class="metric-card" href="/relatorios">
-                    <span>Relatorios</span>
+                    <span>Relatórios</span>
                     <strong>Completo</strong>
                 </a>
                 <a class="metric-card" href="/vendedores">
@@ -197,7 +197,7 @@ $role = $user['papel'] ?? '';
         <div class="panel__body">
             <div class="metric-grid">
                 <a class="metric-card" href="/relatorios">
-                    <span>Relatorios</span>
+                    <span>Relatórios</span>
                     <strong>Minha carteira</strong>
                 </a>
                 <a class="metric-card" href="/escritorios">

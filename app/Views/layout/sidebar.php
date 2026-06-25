@@ -43,7 +43,7 @@ $icon = static function (string $name): string {
 
 $menu = [
     ['/dashboard', 'Dashboard', 'dashboard', true],
-    ['/relatorios', 'Relatorios', 'chart', Permission::can('relatorios.view_all') || Permission::can('relatorios.view_own')],
+    ['/relatorios', 'Relatórios', 'chart', Permission::can('relatorios.view_all') || Permission::can('relatorios.view_own')],
     ['/usuarios', 'Usuários', 'users', Permission::can('usuarios.view')],
     ['/vendedores', 'Vendedores', 'briefcase', Permission::can('vendedores.view')],
     ['/escritorios', 'Escritórios', 'home', Permission::can('escritorios.view_all') || Permission::can('escritorios.view_own')],

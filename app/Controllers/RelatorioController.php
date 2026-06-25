@@ -23,7 +23,7 @@ class RelatorioController
         Permission::requireAny(['relatorios.view_all', 'relatorios.view_own']);
 
         Response::view('pages/relatorios/index', array_merge(
-            ['title' => 'Relatorios'],
+            ['title' => 'Relatórios'],
             $this->service->build([
                 'inicio' => $request->query('inicio', ''),
                 'fim' => $request->query('fim', ''),

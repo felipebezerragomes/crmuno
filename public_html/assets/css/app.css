@@ -964,4 +964,9 @@ a {
     .search-form {
         flex-direction: column;
     }
+
+    .search-form--wide input,
+    .search-form--wide select {
+        flex-basis: auto;
+    }
 }

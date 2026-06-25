@@ -154,9 +154,9 @@ class CirculoLancamento
         if ($entityType === 'escritorio') {
             $where = "(
                 (l.entidade_tipo = 'escritorio' AND l.entidade_id = :entidade_id)
-                OR (l.entidade_tipo = 'arquiteto' AND summary_arquiteto.escritorio_id = :entidade_id)
+                OR (l.entidade_tipo = 'arquiteto' AND summary_arquiteto.escritorio_id = :arquiteto_escritorio_id)
             )";
-            $params = ['entidade_id' => $entityId];
+            $params = ['entidade_id' => $entityId, 'arquiteto_escritorio_id' => $entityId];
         }
 
         $statement = Database::connection()->prepare(

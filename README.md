@@ -6,6 +6,18 @@ CRM Munó em PHP 8.2, Apache e MySQL via Docker, sem Laravel, sem Node obrigató
 
 A auditoria técnica está em `docs/auditoria`. Ela compara o HTML original com o CRM atual e registra os ajustes recomendados para etapas futuras.
 
+## Etapa 11D
+
+A etapa 11D executa a QA final de aderência ao HTML original após 11A, 11B e 11C:
+
+- valida Docker, migrations, lint PHP, rotas principais e `git diff --check`;
+- testa fluxos de admin, vendedor com escopo de carteira e especificador bloqueado;
+- confirma Relatórios, Círculo Munó, pontuação, estornos, eventos, orçamentos, importações, dashboard, funil e sidebar;
+- gera screenshots desktop/mobile em `docs/auditoria/screenshots/11d/`;
+- registra bugs pequenos encontrados e correções pontuais em `docs/auditoria/qa_final_html.md`.
+
+Veredito da etapa: aprovado com ressalvas, mantendo como riscos remanescentes apenas itens fora do escopo ou dependentes de dados reais.
+
 ## Etapa 11C
 
 A etapa 11C adiciona paridade funcional complementar com o HTML original:
